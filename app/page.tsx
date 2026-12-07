@@ -25,6 +25,7 @@ export default function Page() {
         </div>
       </Header>
       <Section
+        id="tickets"
         background={
           <div
             className="absolute -inset-1/2 -z-10 rotate-[-17deg] bg-repeat"
@@ -37,7 +38,7 @@ export default function Page() {
           style={{ backgroundColor: "oklch(0.2593 0.0549 310.5)" }}
         >
           <CardHeader>
-            <CardTitle id="tickets">
+            <CardTitle>
               Tickets
             </CardTitle>
           </CardHeader>

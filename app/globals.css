@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+    --header-height: 5rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.1977 0.0549 269.86);
     --card: oklch(1 0 0);
@@ -37,6 +38,12 @@
     --sidebar-accent-foreground: oklch(0.2593 0.0549 269.86);
     --sidebar-border: oklch(0.925 0.0094 269.86);
     --sidebar-ring: oklch(0.723 0.0346 269.86);
+}
+
+@media (width >= 48rem) {
+    :root {
+        --header-height: 12rem;
+    }
 }
 
 .dark {
@@ -125,5 +132,7 @@
     }
   html {
     @apply font-sans;
+    scroll-padding-top: var(--header-height);
+    @apply motion-safe:scroll-smooth;
     }
 }
