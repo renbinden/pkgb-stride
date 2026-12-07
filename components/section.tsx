@@ -7,7 +7,7 @@ type SectionProps = {
 
 const Section: React.FC<SectionProps> = ({ background, children}) => {
   return (
-    <section className="sticky top-0 h-svh overflow-hidden">
+    <section className="sticky top-0 h-svh overflow-hidden p-4">
       {background}
       {children}
     </section>
