@@ -3,6 +3,7 @@ import Image from "next/image"
 import { Header } from "@/components/header"
 import {
   NavigationMenu,
+  NavigationMenuButtonLink,
   NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
@@ -26,10 +27,10 @@ export default function Page() {
           <NavigationMenu>
             <NavigationMenuList>
               <NavigationMenuItem>
-                <NavigationMenuLink>Tickets</NavigationMenuLink>
+                <NavigationMenuButtonLink>Tickets</NavigationMenuButtonLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <NavigationMenuLink>Location</NavigationMenuLink>
+                <NavigationMenuButtonLink>Location</NavigationMenuButtonLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <NavigationMenuTrigger>Schedule</NavigationMenuTrigger>

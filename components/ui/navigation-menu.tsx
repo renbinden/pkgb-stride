@@ -36,7 +36,7 @@ function NavigationMenuList({
     <NavigationMenuPrimitive.List
       data-slot="navigation-menu-list"
       className={cn(
-        "group flex flex-1 list-none items-center justify-center gap-0",
+        "group flex flex-1 list-none items-center justify-center gap-2",
         className
       )}
       {...props}
@@ -58,7 +58,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-none px-4.5 py-2.5 text-sm font-medium transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-muted/50 data-popup-open:hover:bg-muted data-open:bg-muted/50 data-open:hover:bg-muted data-open:focus:bg-muted"
+  "group/navigation-menu-trigger inline-flex h-9 w-max -skew-x-10 items-center justify-center rounded-none border-2 border-[oklch(0.5773_0.2811_302.33)] px-4.5 py-2.5 text-sm font-medium transition-all duration-300 outline-none hover:border-[oklch(0.8808_0.2058_158.06)] focus:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50"
 )
 
 function NavigationMenuTrigger({
@@ -72,8 +72,10 @@ function NavigationMenuTrigger({
       className={cn(navigationMenuTriggerStyle(), "group", className)}
       {...props}
     >
-      {children}{" "}
-      <CaretDownIcon className="relative top-px ml-1 size-3 transition duration-300 group-data-popup-open/navigation-menu-trigger:rotate-180 group-data-open/navigation-menu-trigger:rotate-180" aria-hidden="true" />
+      <span className="inline-flex skew-x-10 items-center">
+        {children}{" "}
+        <CaretDownIcon className="relative top-px ml-1 size-3 transition duration-300 group-data-popup-open/navigation-menu-trigger:rotate-180 group-data-open/navigation-menu-trigger:rotate-180" aria-hidden="true" />
+      </span>
     </NavigationMenuPrimitive.Trigger>
   )
 }
@@ -139,6 +141,22 @@ function NavigationMenuLink({
   )
 }
 
+function NavigationMenuButtonLink({
+  className,
+  children,
+  ...props
+}: NavigationMenuPrimitive.Link.Props) {
+  return (
+    <NavigationMenuPrimitive.Link
+      data-slot="navigation-menu-button-link"
+      className={cn(navigationMenuTriggerStyle(), className)}
+      {...props}
+    >
+      <span className="inline-flex skew-x-10 items-center">{children}</span>
+    </NavigationMenuPrimitive.Link>
+  )
+}
+
 function NavigationMenuIndicator({
   className,
   ...props
@@ -159,6 +177,7 @@ function NavigationMenuIndicator({
 
 export {
   NavigationMenu,
+  NavigationMenuButtonLink,
   NavigationMenuContent,
   NavigationMenuIndicator,
   NavigationMenuItem,
