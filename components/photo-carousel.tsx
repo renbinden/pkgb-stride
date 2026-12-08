@@ -9,6 +9,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
 
@@ -113,12 +114,22 @@ const carouselImages = [
 
 export function PhotoCarousel() {
   const [plugins] = useState(() => [Autoplay({ delay: 3000 })])
+  const [api, setApi] = useState<CarouselApi>()
+
+  const disableAutoplay = () => {
+    const autoplay = api?.plugins().autoplay
+    if (!autoplay) return
+    // Embla re-inits plugins on resize, which would restart autoplay
+    autoplay.options.playOnInit = false
+    autoplay.stop()
+  }
 
   return (
     <Carousel
       className="w-[min(100%,calc((100svh-var(--header-height)-2rem)*1.5))]"
       opts={{ loop: true }}
       plugins={plugins}
+      setApi={setApi}
     >
       <CarouselContent>
         {carouselImages.map((image, index) => (
@@ -139,8 +150,16 @@ export function PhotoCarousel() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious variant="secondary" className="left-2" />
-      <CarouselNext variant="secondary" className="right-2" />
+      <CarouselPrevious
+        variant="secondary"
+        className="left-2"
+        onClickCapture={disableAutoplay}
+      />
+      <CarouselNext
+        variant="secondary"
+        className="right-2"
+        onClickCapture={disableAutoplay}
+      />
     </Carousel>
   )
 }
