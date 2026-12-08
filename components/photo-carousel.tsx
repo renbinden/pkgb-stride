@@ -119,14 +119,13 @@ export function PhotoCarousel() {
   const disableAutoplay = () => {
     const autoplay = api?.plugins().autoplay
     if (!autoplay) return
-    // Embla re-inits plugins on resize, which would restart autoplay
     autoplay.options.playOnInit = false
     autoplay.stop()
   }
 
   return (
     <Carousel
-      className="w-[min(100%,calc((100svh-var(--header-height)-2rem)*1.5))]"
+      className="w-[min(100cqw,150cqh)]"
       opts={{ loop: true }}
       plugins={plugins}
       setApi={setApi}

@@ -33,11 +33,13 @@ export default function Page() {
           />
         }
       >
-        <h1 className="leading-tighter text-2xl md:text-4xl lg:text-5xl font-semibold mb-4 text-center">
-          Experience UK Tetris at its best
-        </h1>
-        <div className="flex h-full items-center justify-center">
-          <PhotoCarousel />
+        <div className="flex h-full flex-col">
+          <h1 className="leading-tighter text-2xl md:text-4xl lg:text-5xl font-semibold mb-4 text-center">
+            Experience UK Tetris at its best
+          </h1>
+          <div className="flex min-h-0 flex-1 items-center justify-center @container-size">
+            <PhotoCarousel />
+          </div>
         </div>
       </Section>
       <Section
