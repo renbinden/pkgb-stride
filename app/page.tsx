@@ -4,6 +4,7 @@ import { Header } from "@/components/header"
 import { DesktopNav, MobileNav } from "@/components/main-nav"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import Link from "next/link"
+import { PhotoCarousel } from "@/components/photo-carousel"
 
 export default function Page() {
   return (
@@ -25,6 +26,21 @@ export default function Page() {
         </div>
       </Header>
       <Section
+        background={
+          <div
+            className="absolute -inset-1/2 -z-10 rotate-[-17deg] bg-repeat"
+            style={{ backgroundImage: 'url("/background1.png")' }}
+          />
+        }
+      >
+        <h1 className="leading-tighter text-2xl md:text-4xl lg:text-5xl font-semibold mb-4 text-center">
+          Experience UK Tetris at its best
+        </h1>
+        <div className="flex h-full items-center justify-center">
+          <PhotoCarousel />
+        </div>
+      </Section>
+      <Section
         id="tickets"
         background={
           <div
@@ -38,9 +54,7 @@ export default function Page() {
           style={{ backgroundColor: "oklch(0.2593 0.0549 310.5)" }}
         >
           <CardHeader>
-            <CardTitle>
-              Tickets
-            </CardTitle>
+            <CardTitle>Tickets</CardTitle>
           </CardHeader>
           <CardContent>
             Purchase your tickets by sending the appropriate amount of money to{" "}
@@ -61,16 +75,6 @@ export default function Page() {
             costs, but this is not mandatory.
           </CardContent>
         </Card>
-      </Section>
-      <Section
-        background={
-          <div
-            className="absolute -inset-1/2 -z-10 rotate-[-17deg] bg-repeat"
-            style={{ backgroundImage: 'url("/background1.png")' }}
-          />
-        }
-      >
-        test
       </Section>
     </>
   )
