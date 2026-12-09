@@ -1,21 +1,43 @@
-import React, { ReactNode } from "react"
+"use client"
+
+import React, { ReactNode, useEffect, useRef } from "react"
 
 type SectionProps = {
-  id?: string;
-  background: ReactNode;
-  children: ReactNode;
+  id?: string
+  background: ReactNode
+  children: ReactNode
 }
 
 const Section: React.FC<SectionProps> = ({ id, background, children }) => {
+  const ref = useRef<HTMLElement>(null)
+
+  // Sections taller than the screen scroll with the page and only stick once
+  // their bottom edge is visible, which requires knowing their height.
+  useEffect(() => {
+    const section = ref.current
+    if (!section) return
+    const observer = new ResizeObserver(() => {
+      section.style.setProperty(
+        "--section-height",
+        `${section.getBoundingClientRect().height}px`
+      )
+    })
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <>
       {id && <div id={id} />}
-      <section className="sticky top-(--header-height) h-[calc(100svh-var(--header-height))] overflow-clip">
+      <section
+        ref={ref}
+        className="sticky top-[min(var(--header-height),calc(100svh-var(--section-height,0px)))] grid min-h-[calc(100svh-var(--header-height))] grid-cols-[minmax(0,1fr)] overflow-clip"
+      >
         {background}
-        <div className="h-full overflow-y-auto p-4">{children}</div>
+        <div className="p-4">{children}</div>
       </section>
     </>
   )
 }
 
-export { Section };
+export { Section }

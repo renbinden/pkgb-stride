@@ -41,14 +41,7 @@ type NavItem = NavLink & {
 const navItems: NavItem[] = [
   { label: "Tickets", href: "#tickets" },
   { label: "Location", href: "#location" },
-  {
-    label: "Schedule",
-    children: [
-      { label: "Friday" },
-      { label: "Saturday" },
-      { label: "Sunday" },
-    ],
-  },
+  { label: "Schedule", href: "#schedule" },
   {
     label: "Rules & Info",
     children: [

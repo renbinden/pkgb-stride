@@ -9,6 +9,44 @@ import { PhotoCarousel } from "@/components/photo-carousel"
 const venueAddress =
   "Rootes Social Building, 6 University Road, Coventry, CV4 7AL"
 
+// Placeholder: 2026 schedule, to be replaced with 2027
+const schedule = [
+  {
+    title: "Day 1",
+    date: "Friday 20th March 2026",
+    events: [
+      { time: "13:00", event: "Doors open" },
+      { time: "13:30", event: "PPT2 Puyo Versus" },
+      { time: "16:30", event: "TEC Zone Battle" },
+      { time: "20:30", event: "Day 1 Awards Ceremony" },
+      { time: "21:00", event: "End of Day 1" },
+    ],
+  },
+  {
+    title: "Day 2",
+    date: "Saturday 21st March 2026",
+    events: [
+      { time: "13:00", event: "Doors open" },
+      { time: "13:30", event: "Tetra eSports" },
+      { time: "16:30", event: "TETR.IO TL S2 1v1" },
+      { time: "20:30", event: "Day 2 Awards Ceremony" },
+      { time: "21:00", event: "End of Day 2" },
+    ],
+  },
+  {
+    title: "Day 3",
+    date: "Sunday 22nd March 2026",
+    events: [
+      { time: "13:00", event: "Doors open" },
+      { time: "13:30", event: "TETR.IO Zenith Tower" },
+      { time: "14:45", event: "Break" },
+      { time: "16:00", event: "PPT2 Mixed Versus" },
+      { time: "20:30", event: "Stride 2026 Awards Ceremony" },
+      { time: "21:00", event: "End of Stride 2026" },
+    ],
+  },
+]
+
 export default function Page() {
   return (
     <>
@@ -106,6 +144,36 @@ export default function Page() {
               loading="lazy"
               allowFullScreen
             />
+          </CardContent>
+        </Card>
+      </Section>
+      <Section
+        id="schedule"
+        background={<div className="absolute inset-0 -z-10 bg-background" />}
+      >
+        <Card className="mr-auto ml-auto w-11/12 md:w-3/4 lg:w-4xl">
+          <CardHeader>
+            <CardTitle>Schedule</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-8 lg:grid-cols-3">
+            {schedule.map((day) => (
+              <div key={day.title}>
+                <h3 className="font-heading text-base font-semibold">
+                  {day.title}
+                </h3>
+                <p className="mb-4 text-muted-foreground">{day.date}</p>
+                <ol className="flex flex-col gap-2">
+                  {day.events.map(({ time, event }) => (
+                    <li key={time} className="flex gap-3">
+                      <time className="text-muted-foreground tabular-nums">
+                        {time}
+                      </time>
+                      <span>{event}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </Section>
