@@ -1,7 +1,6 @@
 import { Geist_Mono, Outfit, Raleway } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 import React from "react"
 
@@ -23,11 +22,10 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", outfit.variable, ralewayHeading.variable)}
+      className={cn("dark scheme-dark antialiased", fontMono.variable, "font-sans", outfit.variable, ralewayHeading.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        {children}
       </body>
     </html>
   )
