@@ -48,6 +48,43 @@ const schedule = [
   },
 ]
 
+// Placeholder: 2026 rules, to be replaced with 2027
+const rules = [
+  {
+    id: "rules-tetrio-tl",
+    name: "TETR.IO Tetra League Season 2 1v1",
+    rules: "Tetra League (Season 2) preset. FT7 throughout, FT11 Grand Finals.",
+  },
+  {
+    id: "rules-zenith",
+    name: "TETR.IO Zenith Tower",
+    rules:
+      "The highest height achieved within an hour of the bracket starting wins. Runs still going when the bracket ends will be allowed to complete. No tarot cards (including Duo) are permitted.",
+  },
+  {
+    id: "rules-tec",
+    name: "Tetris Effect: Connected",
+    rules:
+      "Zone Battle. FT2 round robin groups, FT3 double elimination, FT4 top 4, FT5 Grand Finals.",
+  },
+  {
+    id: "rules-ppt2-mixed",
+    name: "Puyo Puyo Tetris 2 Mixed",
+    rules:
+      "FT5 throughout, FT7 Grand Finals. For Puyo vs. Tetris matchups, Margin Time will be set to 32.",
+  },
+  {
+    id: "rules-ppt2-puyo",
+    name: "Puyo Versus",
+    rules: "FT5 throughout, FT7 Grand Finals.",
+  },
+  {
+    id: "rules-tetra",
+    name: "Tetra eSports",
+    rules: "FT5 throughout, FT7 Grand Finals.",
+  },
+]
+
 export default function Page() {
   return (
     <>
@@ -162,6 +199,37 @@ export default function Page() {
                 </ol>
               </div>
             ))}
+          </CardContent>
+        </Card>
+      </Section>
+      <Section
+        id="rules"
+        background={<div className="absolute inset-0 -z-10 bg-background" />}
+      >
+        <Card className="mr-auto ml-auto w-11/12 md:w-3/4 lg:w-4xl">
+          <CardHeader>
+            <CardTitle>Rules & Info</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-8">
+            <div className="grid gap-6 md:grid-cols-2">
+              {rules.map(({ id, name, rules }) => (
+                <div
+                  key={id}
+                  id={id}
+                  className="scroll-mt-[var(--header-height)]"
+                >
+                  <h3 className="mb-2 font-heading text-base font-semibold">
+                    {name}
+                  </h3>
+                  <p>{rules}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-muted-foreground">
+              If pure round robin is used for any bracket, the “throughout”
+              rules (TETR.IO 1v1, PPT2, Tetra eSports) or the double elimination
+              rules (TEC) apply for that whole bracket.
+            </p>
           </CardContent>
         </Card>
       </Section>

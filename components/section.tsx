@@ -34,7 +34,7 @@ const Section: React.FC<SectionProps> = ({ id, background, children }) => {
         className="sticky top-[min(var(--header-height),calc(100svh-var(--section-height,0px)))] grid min-h-[calc(100svh-var(--header-height))] grid-cols-[minmax(0,1fr)] overflow-clip"
       >
         {background}
-        <div className="p-4">{children}</div>
+        <div className="flex flex-col justify-center p-4">{children}</div>
       </section>
     </>
   )

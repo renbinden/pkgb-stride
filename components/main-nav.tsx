@@ -15,7 +15,6 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerHeader,
-  DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import {
@@ -45,12 +44,12 @@ const navItems: NavItem[] = [
   {
     label: "Rules & Info",
     children: [
-      { label: "TETR.IO Tetra League Season 2 1v1" },
-      { label: "TETR.IO Zenith Tower" },
-      { label: "Tetris Effect: Connected" },
-      { label: "Puyo Puyo Tetris 2 Mixed" },
-      { label: "Puyo Versus" },
-      { label: "Tetra eSports" },
+      { label: "TETR.IO Tetra League Season 2 1v1", href: "#rules-tetrio-tl" },
+      { label: "TETR.IO Zenith Tower", href: "#rules-zenith" },
+      { label: "Tetris Effect: Connected", href: "#rules-tec" },
+      { label: "Puyo Puyo Tetris 2 Mixed", href: "#rules-ppt2-mixed" },
+      { label: "Puyo Versus", href: "#rules-ppt2-puyo" },
+      { label: "Tetra eSports", href: "#rules-tetra" },
     ],
   },
 ]

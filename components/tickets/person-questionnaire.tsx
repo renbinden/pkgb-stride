@@ -31,7 +31,6 @@ import type { Ticket } from "@/lib/tickets"
 
 const listFormat = new Intl.ListFormat("en-GB")
 
-/** Required fields on a "fields" question that haven't been filled in. */
 function missingFields(question: Question, answers: Answers) {
   return (question.fields ?? []).filter(
     ({ id, required }) => required && !String(answers[id] ?? "").trim()
@@ -117,7 +116,6 @@ function FieldsQuestion({
           {title}
           <QuestionnaireInput
             autoComplete="off"
-            // Only the fields still needing an answer should look invalid
             className={cn(
               !(showMissing && missing.some((field) => field.id === id)) &&
                 "aria-invalid:border-b-input dark:aria-invalid:border-b-input"
