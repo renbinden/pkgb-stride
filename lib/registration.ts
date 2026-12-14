@@ -251,3 +251,19 @@ export function validateAnswers(
   }
   return result
 }
+
+/** Every answer anyone can give, in the order the form asks for them. */
+export function answerFields(): { id: string; title: string }[] {
+  const everything: Ticket = {
+    id: "",
+    name: "",
+    description: "",
+    pricePence: 0,
+    kind: "play",
+    days: ["fri", "sat", "sun"],
+  }
+  const allTournaments = { tournaments: tournaments.map(({ id }) => id) }
+  return questionsFor([everything], allTournaments).flatMap(
+    ({ id, title, fields }) => fields ?? [{ id, title }]
+  )
+}

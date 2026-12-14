@@ -10,6 +10,7 @@ import { formatPrice } from "@/lib/tickets"
 
 /** Emails a paid order's tickets, unless they've already been sent. */
 export async function sendTickets(order: Order) {
+  if (payPalMode() === "demo") throw new Error("Demo mode never emails tickets")
   if (order.emailSentAt) return
 
   const email = (

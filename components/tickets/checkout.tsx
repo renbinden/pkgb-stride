@@ -16,7 +16,13 @@ import {
   type Ticket,
 } from "@/lib/tickets"
 
-export function Checkout({ tickets }: { tickets: Ticket[] }) {
+export function Checkout({
+  tickets,
+  defaultEmail = "",
+}: {
+  tickets: Ticket[]
+  defaultEmail?: string
+}) {
   const stored = useStoredBasket()
   if (stored === null) return <p>Loading…</p>
 
@@ -40,14 +46,20 @@ export function Checkout({ tickets }: { tickets: Ticket[] }) {
       </>
     )
   }
-  return <CheckoutSteps people={people} />
+  return <CheckoutSteps people={people} defaultEmail={defaultEmail} />
 }
 
 // Steps: email address, then one per person, then review
-function CheckoutSteps({ people: initialPeople }: { people: Ticket[][] }) {
+function CheckoutSteps({
+  people: initialPeople,
+  defaultEmail,
+}: {
+  people: Ticket[][]
+  defaultEmail: string
+}) {
   const [people] = useState(initialPeople)
   const [step, setStep] = useState(0)
-  const [email, setEmail] = useState("")
+  const [email, setEmail] = useState(defaultEmail)
   const [answers, setAnswers] = useState<Answers[]>(() =>
     people.map(() => ({}))
   )

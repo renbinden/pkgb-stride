@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Geist_Mono, Outfit, Raleway } from "next/font/google"
 
 import "./globals.css"
@@ -13,6 +14,10 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 })
 
+const demo = process.env.PAYPAL_MODE === "demo"
+
+export const metadata: Metadata = demo ? { robots: { index: false } } : {}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -25,6 +30,11 @@ export default function RootLayout({
       className={cn("dark scheme-dark antialiased", fontMono.variable, "font-sans", outfit.variable, ralewayHeading.variable)}
     >
       <body>
+        {demo && (
+          <p className="bg-accent-foreground px-4 py-1 text-center text-sm text-background">
+            Demo site: tickets can&apos;t be bought here.
+          </p>
+        )}
         {children}
       </body>
     </html>

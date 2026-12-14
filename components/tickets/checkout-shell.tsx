@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -7,9 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export function CheckoutShell({
   title,
+  wide = false,
   children,
 }: {
   title: string
+  wide?: boolean
   children: ReactNode
 }) {
   return (
@@ -29,7 +32,12 @@ export function CheckoutShell({
         </div>
       </Header>
       <main className="p-4">
-        <Card className="mr-auto ml-auto w-full max-w-2xl">
+        <Card
+          className={cn(
+            "mr-auto ml-auto w-full",
+            wide ? "max-w-none" : "max-w-2xl"
+          )}
+        >
           <CardHeader>
             <CardTitle>
               <h1>{title}</h1>

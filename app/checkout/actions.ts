@@ -3,9 +3,11 @@
 import { randomBytes, randomUUID } from "node:crypto"
 import { z } from "zod"
 
+import { getSessionUser } from "@/lib/auth0"
 import { getTickets } from "@/lib/catalogue"
-import { assertCheckoutConfigured } from "@/lib/config"
+import { assertCheckoutConfigured, isDemo } from "@/lib/config"
 import { getStore, type Attendee } from "@/lib/db"
+import { encodeDemoOrder } from "@/lib/demo"
 import { getPayPal } from "@/lib/paypal"
 import { validateAnswers } from "@/lib/registration"
 import { MAX_PEOPLE, totalPence, validSelection } from "@/lib/tickets"
@@ -78,6 +80,21 @@ export async function startCheckout(
     }
 
     const tickets = attendees.flatMap((attendee) => attendee.tickets)
+
+    if (isDemo()) {
+      const order = encodeDemoOrder({
+        email,
+        totalPence: totalPence(tickets),
+        attendees: attendees.map(({ badgeName, tickets }) => ({
+          badgeName,
+          tickets: tickets.map(({ name, pricePence }) => ({
+            name,
+            pricePence,
+          })),
+        })),
+      })
+      return { url: `/checkout/demo?order=${order}` }
+    }
     const items = new Map<
       string,
       (typeof tickets)[number] & { quantity: number }
@@ -90,9 +107,12 @@ export async function startCheckout(
     const store = getStore()
     await store.deleteAbandonedOrders()
 
+    const sessionUser = await getSessionUser()
+    const userId = sessionUser && (await store.syncUser(sessionUser)).id
+
     const id = randomUUID()
     const total = totalPence(tickets)
-    await store.createOrder({ id, email, totalPence: total, attendees })
+    await store.createOrder({ id, email, userId, totalPence: total, attendees })
     try {
       const { paypalOrderId, approveUrl } = await getPayPal().createOrder({
         id,

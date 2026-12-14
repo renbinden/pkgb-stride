@@ -1,5 +1,6 @@
 import { Section } from "@/components/section"
 import Image from "next/image"
+import { AccountLink } from "@/components/account-link"
 import { Header } from "@/components/header"
 import { DesktopNav, MobileNav } from "@/components/main-nav"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -102,6 +103,9 @@ export default function Page() {
           </div>
           <DesktopNav />
           <MobileNav />
+          <div className="absolute top-1/2 right-2 -translate-y-1/2 md:top-2 md:translate-y-0">
+            <AccountLink />
+          </div>
         </div>
       </Header>
       <Section
@@ -174,7 +178,12 @@ export default function Page() {
       </Section>
       <Section
         id="schedule"
-        background={<div className="absolute inset-0 -z-10 bg-background" />}
+        background={
+          <div
+            className="absolute -inset-1/2 -z-10 rotate-[-17deg] bg-repeat"
+            style={{ backgroundImage: 'url("/background_schedule.png")' }}
+          />
+        }
       >
         <Card className="mr-auto ml-auto w-11/12 md:w-3/4 lg:w-4xl">
           <CardHeader>
@@ -204,9 +213,17 @@ export default function Page() {
       </Section>
       <Section
         id="rules"
-        background={<div className="absolute inset-0 -z-10 bg-background" />}
+        background={
+          <div
+            className="absolute -inset-1/2 -z-10 rotate-[-17deg] bg-repeat"
+            style={{ backgroundImage: 'url("/background2.png")' }}
+          />
+        }
       >
-        <Card className="mr-auto ml-auto w-11/12 md:w-3/4 lg:w-4xl">
+        <Card
+          className="mr-auto ml-auto w-11/12 md:w-3/4 lg:w-4xl"
+          style={{ backgroundColor: "oklch(from var(--card) l c 310.5)" }}
+        >
           <CardHeader>
             <CardTitle>Rules & Info</CardTitle>
           </CardHeader>
