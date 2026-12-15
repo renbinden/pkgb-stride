@@ -72,20 +72,25 @@ const games = {
   },
 } satisfies Record<string, Game>
 
-// Placeholder: based on the 2026 schedule
 const tournaments: {
   id: string
   name: string
   day: Day
   game: keyof typeof games
 }[] = [
-  { id: "ppt2-puyo", name: "PPT2 Puyo Versus", day: "fri", game: "ppt2" },
   { id: "tec-zone", name: "TEC Zone Battle", day: "fri", game: "tec" },
+  { id: "zenith", name: "TETR.IO Zenith Tower", day: "fri", game: "tetrio" },
   { id: "tetra", name: "Tetra eSports", day: "sat", game: "tetra" },
-  { id: "tetrio-tl", name: "TETR.IO TL S2 1v1", day: "sat", game: "tetrio" },
-  { id: "zenith", name: "TETR.IO Zenith Tower", day: "sun", game: "tetrio" },
+  { id: "ppt2-puyo", name: "PPT2 Puyo Versus", day: "sat", game: "ppt2" },
+  { id: "tetrio-tl", name: "TETR.IO Season 2", day: "sun", game: "tetrio" },
   { id: "ppt2-mixed", name: "PPT2 Mixed Versus", day: "sun", game: "ppt2" },
 ]
+
+export function tournamentNames(day: Day) {
+  return tournaments
+    .filter((tournament) => tournament.day === day)
+    .map((tournament) => tournament.name)
+}
 
 function toChoices(values: string[]) {
   return values.map((value) => ({ value, label: value }))

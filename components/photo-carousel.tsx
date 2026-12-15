@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
+import { cn } from "cn"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Carousel,
@@ -115,6 +116,17 @@ const carouselImages = [
 export function PhotoCarousel() {
   const [plugins] = useState(() => [Autoplay({ delay: 3000 })])
   const [api, setApi] = useState<CarouselApi>()
+  const [selected, setSelected] = useState(0)
+
+  useEffect(() => {
+    if (!api) return
+    const onSelect = () => setSelected(api.selectedScrollSnap())
+    onSelect()
+    api.on("select", onSelect).on("reInit", onSelect)
+    return () => {
+      api.off("select", onSelect).off("reInit", onSelect)
+    }
+  }, [api])
 
   const disableAutoplay = () => {
     const autoplay = api?.plugins().autoplay
@@ -125,7 +137,7 @@ export function PhotoCarousel() {
 
   return (
     <Carousel
-      className="w-[min(100cqw,150cqh)]"
+      className="flex w-[min(100cqw,150cqh)] flex-col gap-4"
       opts={{ loop: true }}
       plugins={plugins}
       setApi={setApi}
@@ -149,16 +161,38 @@ export function PhotoCarousel() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious
-        variant="secondary"
-        className="left-2"
-        onClickCapture={disableAutoplay}
-      />
-      <CarouselNext
-        variant="secondary"
-        className="right-2"
-        onClickCapture={disableAutoplay}
-      />
+      <div className="flex h-10 items-center justify-center gap-4 md:justify-between">
+        <CarouselPrevious
+          variant="outline"
+          size="icon"
+          className="static hidden bg-background md:inline-flex [&_svg]:size-4"
+          onClickCapture={disableAutoplay}
+        />
+        <div className="flex gap-1.5">
+          {carouselImages.map((image, index) => (
+            <button
+              key={image.src}
+              type="button"
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={index === selected}
+              className={cn(
+                "h-1.5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                index === selected ? "w-5 bg-sidebar-primary" : "w-1.5 bg-input"
+              )}
+              onClick={() => {
+                disableAutoplay()
+                api?.scrollTo(index)
+              }}
+            />
+          ))}
+        </div>
+        <CarouselNext
+          variant="outline"
+          size="icon"
+          className="static hidden bg-background md:inline-flex [&_svg]:size-4"
+          onClickCapture={disableAutoplay}
+        />
+      </div>
     </Carousel>
   )
 }

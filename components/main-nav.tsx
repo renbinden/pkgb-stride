@@ -39,19 +39,10 @@ type NavItem = NavLink & {
 
 const navItems: NavItem[] = [
   { label: "Tickets", href: "#tickets" },
-  { label: "Location", href: "#location" },
   { label: "Schedule", href: "#schedule" },
-  {
-    label: "Rules & Info",
-    children: [
-      { label: "TETR.IO Tetra League Season 2 1v1", href: "#rules-tetrio-tl" },
-      { label: "TETR.IO Zenith Tower", href: "#rules-zenith" },
-      { label: "Tetris Effect: Connected", href: "#rules-tec" },
-      { label: "Puyo Puyo Tetris 2 Mixed", href: "#rules-ppt2-mixed" },
-      { label: "Puyo Versus", href: "#rules-ppt2-puyo" },
-      { label: "Tetra eSports", href: "#rules-tetra" },
-    ],
-  },
+  { label: "Location", href: "#location" },
+  { label: "Games", href: "#games" },
+  { label: "Info", href: "#rules" },
 ]
 
 function DesktopNav() {
@@ -133,7 +124,7 @@ function MobileNav() {
       <Drawer open={open} onOpenChange={setOpen} swipeDirection="left">
         <DrawerTrigger
           render={
-            <Button variant="ghost" size="icon-lg" aria-label="Open menu" />
+            <Button variant="outline" size="icon-lg" aria-label="Open menu" />
           }
         >
           <ListIcon className="size-6" />

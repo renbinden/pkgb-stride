@@ -2,6 +2,8 @@ import "server-only"
 
 import { siteUrl } from "@/lib/config"
 import type { Payment, PayPal } from "@/lib/paypal/types"
+import { tournamentNames } from "@/lib/registration"
+import type { Day } from "@/lib/tickets"
 
 type StubOrder = {
   totalPence: number
@@ -37,27 +39,22 @@ export function approveStubOrder(id: string) {
 
 export const payPalStub: PayPal = {
   async listProducts() {
-    const days = [
-      ["FRI", "Friday"],
-      ["SAT", "Saturday"],
-      ["SUN", "Sunday"],
+    const days: [Day, string][] = [
+      ["fri", "Friday"],
+      ["sat", "Saturday"],
+      ["sun", "Sunday"],
     ]
     return [
       ...days.map(([id, day]) => ({
-        id: `STRIDE27-PLAY-${id}`,
+        id: `STRIDE27-PLAY-${id.toUpperCase()}`,
         name: `${day} player`,
-        description: `Compete in ${day}'s tournaments`,
+        description: tournamentNames(id).join("\n"),
       })),
       ...days.map(([id, day]) => ({
-        id: `STRIDE27-WATCH-${id}`,
+        id: `STRIDE27-WATCH-${id.toUpperCase()}`,
         name: `${day} spectator`,
         description: `Watch ${day}'s tournaments`,
       })),
-      {
-        id: "STRIDE27-WATCH-ALL",
-        name: "Weekend spectator",
-        description: "Watch all three days",
-      },
     ]
   },
 

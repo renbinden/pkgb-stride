@@ -24,11 +24,6 @@ export const ticketConfig: Record<string, TicketConfig> = {
   "STRIDE27-WATCH-FRI": { pricePence: 500, kind: "watch", days: ["fri"] },
   "STRIDE27-WATCH-SAT": { pricePence: 500, kind: "watch", days: ["sat"] },
   "STRIDE27-WATCH-SUN": { pricePence: 500, kind: "watch", days: ["sun"] },
-  "STRIDE27-WATCH-ALL": {
-    pricePence: 1000,
-    kind: "watch",
-    days: ["fri", "sat", "sun"],
-  },
 }
 
 export function ticketsClash(a: Ticket, b: Ticket) {
