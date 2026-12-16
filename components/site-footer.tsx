@@ -23,14 +23,27 @@ export function SiteFooter() {
           <Image
             src="/stride2027.png"
             alt="Stride 2027"
-            width={410}
-            height={112}
+            width={144}
+            height={39}
             className="h-auto w-36"
           />
-          <p className="text-muted-foreground">
-            Run by TETR.IO Amateur Weeklies (TAWS) and Puzzle Kingdom Great
-            Britain (PKGB).
-          </p>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/pkgb.png"
+              alt="Puzzle Kingdom Great Britain (PKGB)"
+              width={48}
+              height={48}
+              className="h-12 w-auto"
+            />
+            <span className="text-muted-foreground">x</span>
+            <Image
+              src="/taws.png"
+              alt="TETR.IO Amateur Weeklies (TAWS)"
+              width={70}
+              height={48}
+              className="h-12 w-auto"
+            />
+          </div>
         </div>
         <nav aria-label="More information" className="flex flex-col gap-1">
           <h2 className="mb-1 font-semibold">More information</h2>
