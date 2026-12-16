@@ -38,11 +38,11 @@ type NavItem = NavLink & {
 }
 
 const navItems: NavItem[] = [
-  { label: "Tickets", href: "#tickets" },
-  { label: "Schedule", href: "#schedule" },
-  { label: "Location", href: "#location" },
-  { label: "Games", href: "#games" },
-  { label: "Info", href: "#rules" },
+  { label: "Tickets", href: "/#tickets" },
+  { label: "Schedule", href: "/#schedule" },
+  { label: "Location", href: "/#location" },
+  { label: "Games", href: "/#games" },
+  { label: "Info", href: "/info" },
 ]
 
 function DesktopNav() {

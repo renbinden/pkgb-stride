@@ -2,7 +2,7 @@
 
 import { ArrowRightIcon, PlusIcon } from "@phosphor-icons/react"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { saveBasket, type Basket } from "@/components/tickets/basket"
 import { Button } from "@/components/ui/button"
@@ -15,11 +15,19 @@ import {
   type Ticket,
 } from "@/lib/tickets"
 
+// The browser scrolls to the hash before the tickets stream in and push the
+// sections below them down.
+function realignToHash() {
+  document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
+}
+
 export function TicketPicker({ tickets }: { tickets: Ticket[] }) {
   const router = useRouter()
   const [people, setPeople] = useState<{ key: number; ids: string[] }[]>([
     { key: 0, ids: [] },
   ])
+
+  useEffect(realignToHash, [])
 
   const find = (ids: string[]) => tickets.filter(({ id }) => ids.includes(id))
   const total = totalPence(people.flatMap(({ ids }) => find(ids)))

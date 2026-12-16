@@ -3,33 +3,23 @@ import {
   ArrowRightIcon,
   CalendarBlankIcon,
   CheckIcon,
-  DiscordLogoIcon,
   ElevatorIcon,
-  EnvelopeSimpleIcon,
   GameControllerIcon,
   InfoIcon,
-  LinkIcon,
   MapPinIcon,
   NavigationArrowIcon,
   TicketIcon,
   ToiletIcon,
   TrophyIcon,
-  TwitchLogoIcon,
   WarningIcon,
 } from "@phosphor-icons/react/dist/ssr"
-import Image from "next/image"
-import { ReactNode, Suspense } from "react"
+import { Suspense } from "react"
 
-import { AccountLink } from "@/components/account-link"
-import {
-  EpicGamesIcon,
-  NintendoSwitchIcon,
-  SteamIcon,
-} from "@/components/brand-icons"
-import { Header } from "@/components/header"
-import { DesktopNav, MobileNav } from "@/components/main-nav"
+import { GameStoreLinks } from "@/components/game-store-links"
 import { PhotoCarousel } from "@/components/photo-carousel"
 import { Section } from "@/components/section"
+import { SiteFooter } from "@/components/site-footer"
+import { SiteHeader } from "@/components/site-header"
 import { Tickets } from "@/components/tickets/tickets"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { buttonVariants } from "@/components/ui/button"
@@ -39,6 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { games } from "@/lib/games"
 
 const venueLines = [
   "Esports Centre, University of Warwick",
@@ -92,42 +83,6 @@ const schedule = [
   },
 ]
 
-const rules = [
-  {
-    id: "rules-tetrio-tl",
-    name: "TETR.IO Tetra League Season 2 1v1",
-    rules: "Tetra League (Season 2) preset. FT7 throughout, FT11 Grand Finals.",
-  },
-  {
-    id: "rules-zenith",
-    name: "TETR.IO Zenith Tower",
-    rules:
-      "The highest height achieved within an hour of the bracket starting wins. Runs still going when the bracket ends will be allowed to complete. No tarot cards (including Duo) are permitted.",
-  },
-  {
-    id: "rules-tec",
-    name: "Tetris Effect: Connected",
-    rules:
-      "Zone Battle. FT3 round robin groups and double elimination, FT4 top 4, FT5 Grand Finals.",
-  },
-  {
-    id: "rules-ppt2-mixed",
-    name: "Puyo Puyo Tetris 2 Mixed",
-    rules:
-      "FT5 throughout, FT7 Grand Finals. For Puyo vs. Tetris matchups, Margin Time will be set to 64.",
-  },
-  {
-    id: "rules-ppt2-puyo",
-    name: "Puyo Versus",
-    rules: "FT5 throughout, FT7 Grand Finals.",
-  },
-  {
-    id: "rules-tetra",
-    name: "Tetra eSports",
-    rules: "FT3 throughout, FT5 Grand Finals.",
-  },
-]
-
 const keyFacts = [
   { label: "When", value: "19–21 March 2027", Icon: CalendarBlankIcon },
   { label: "Where", value: "University of Warwick", Icon: MapPinIcon },
@@ -169,108 +124,8 @@ const accessibility = [
   },
 ]
 
-function WebLinkIcon(props: { className?: string }) {
-  return <LinkIcon weight="bold" {...props} />
-}
-
-const stores = {
-  steam: { label: "Steam", Icon: SteamIcon },
-  epic: { label: "Epic Games Store", Icon: EpicGamesIcon },
-  switch: { label: "Nintendo eShop", Icon: NintendoSwitchIcon },
-  web: { label: "Website", Icon: WebLinkIcon },
-}
-
-type Game = {
-  name: string
-  href?: string
-  stores?: { store: keyof typeof stores; href: string }[]
-}
-
-const games: Game[] = [
-  {
-    name: "TETR.IO",
-    href: "https://tetr.io",
-    stores: [{ store: "web", href: "https://tetr.io" }],
-  },
-  {
-    name: "Tetris Effect: Connected",
-    stores: [
-      {
-        store: "steam",
-        href: "https://store.steampowered.com/app/1003590/Tetris_Effect_Connected/",
-      },
-      { store: "epic", href: "https://store.epicgames.com/p/tetris-effect" },
-      {
-        store: "switch",
-        href: "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Tetris-Effect-Connected-2018258.html",
-      },
-    ],
-  },
-  {
-    name: "Puyo Puyo Tetris 2",
-    stores: [
-      {
-        store: "steam",
-        href: "https://store.steampowered.com/app/1259790/Puyo_Puyo_Tetris_2/",
-      },
-    ],
-  },
-  {
-    name: "Tetra eSports",
-    href: "https://tetraesports.com",
-    stores: [{ store: "web", href: "https://tetraesports.com" }],
-  },
-  {
-    name: "Lumines Arise",
-    stores: [
-      {
-        store: "steam",
-        href: "https://store.steampowered.com/app/2370000/Lumines_Arise/",
-      },
-    ],
-  },
-  {
-    name: "Panel Attack",
-    href: "https://panelattack.com/",
-    stores: [{ store: "web", href: "https://panelattack.com/" }],
-  },
-]
-
-const footerLinks = [
-  { label: "Rules", href: "#rules-general" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Contact", href: "#info" },
-  { label: "Games & game rules", href: "#game-rules" },
-  { label: "Puzzle Gaming Code of Conduct", href: "https://pgcoc.info/" },
-]
-
-const linkStyle = "underline underline-offset-4"
-
 const inlineLinkStyle =
   "w-fit font-semibold text-foreground underline underline-offset-4 hover:text-accent-foreground"
-
-function Link({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} className={linkStyle}>
-      {children}
-    </a>
-  )
-}
-
-function Email({ address }: { address: string }) {
-  return <Link href={`mailto:${address}`}>{address}</Link>
-}
-
-function Subheading({ id, children }: { id?: string; children: ReactNode }) {
-  return (
-    <h3
-      id={id}
-      className="mb-2 scroll-mt-[var(--header-height)] font-heading text-base font-semibold"
-    >
-      {children}
-    </h3>
-  )
-}
 
 function TiledBackground({ image }: { image: string }) {
   return (
@@ -284,25 +139,7 @@ function TiledBackground({ image }: { image: string }) {
 export default function Page() {
   return (
     <>
-      <Header>
-        <div className="relative flex h-full flex-col items-center justify-center md:justify-start">
-          <div className="flex justify-center md:p-2">
-            <Image
-              src="/stride2027.png"
-              alt="Stride logo"
-              width={410}
-              height={112}
-              className="h-auto w-40 md:w-102.5"
-              loading="eager"
-            />
-          </div>
-          <DesktopNav />
-          <MobileNav />
-          <div className="absolute top-1/2 right-2 -translate-y-1/2 md:top-2 md:translate-y-0">
-            <AccountLink />
-          </div>
-        </div>
-      </Header>
+      <SiteHeader />
       <Section background={<TiledBackground image="background1.png" />}>
         <Card className="mr-auto ml-auto w-11/12 max-w-400 min-[1820px]:w-[calc(100%-188px)] min-[1820px]:max-w-none">
           <CardContent className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
@@ -406,7 +243,7 @@ export default function Page() {
                   spectators aged 15 or under must be accompanied by a parent or guardian or will be forced to
                   leave and also will not be offered a refund on their ticket. Participants aged 16-17 are strongly
                   recommended to be accompanied by a parent or guardian.{" "}
-                  <a href="#rules-general" className={inlineLinkStyle}>
+                  <a href="/info#rules-general" className={inlineLinkStyle}>
                     Full rules
                   </a>
                 </span>
@@ -510,7 +347,7 @@ export default function Page() {
                   </span>
                 </span>
               </address>
-              <div>
+              <div className="flex flex-wrap gap-3">
                 <a
                   href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`}
                   target="_blank"
@@ -522,6 +359,14 @@ export default function Page() {
                     data-icon="inline-end"
                     aria-hidden="true"
                   />
+                </a>
+                <a
+                  href="https://warwick.ac.uk/esports/contact/find-us/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  Travel and location guide
                 </a>
               </div>
               <div className="flex flex-col gap-3">
@@ -540,7 +385,7 @@ export default function Page() {
                   ))}
                 </ul>
                 <a
-                  href="#accessibility"
+                  href="/info#accessibility"
                   className={`${inlineLinkStyle} inline-flex items-center gap-1`}
                 >
                   Accessibility details
@@ -575,7 +420,7 @@ export default function Page() {
               </p>
             </div>
             <a
-              href="#game-rules"
+              href="/info#game-rules"
               className={buttonVariants({ variant: "outline" })}
             >
               Game rules & downloads
@@ -600,87 +445,13 @@ export default function Page() {
                 ) : (
                   <span className="font-semibold">{game.name}</span>
                 )}
-                <div className="mt-auto flex flex-wrap items-center gap-1.5">
-                  {game.stores?.map(({ store, href }) => {
-                    const { label, Icon } = stores[store]
-                    return (
-                      <a
-                        key={store}
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${game.name} on ${label}`}
-                        title={label}
-                        className={buttonVariants({
-                          variant: "outline",
-                          size: "icon-sm",
-                        })}
-                      >
-                        <Icon className="size-5" />
-                      </a>
-                    )
-                  })}
-                </div>
+                <GameStoreLinks game={game} className="mt-auto" />
               </li>
             ))}
           </ul>
         </div>
       </Section>
-      <footer className="relative z-1 border-t bg-card">
-        <div className="mr-auto ml-auto grid w-11/12 max-w-6xl gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="flex flex-col gap-3">
-            <Image
-              src="/stride2027.png"
-              alt="Stride 2027"
-              width={410}
-              height={112}
-              className="h-auto w-36"
-            />
-            <p className="text-muted-foreground">
-              Run by TETR.IO Amateur Weeklies (TAWS) and Puzzle Kingdom Great
-              Britain (PKGB).
-            </p>
-          </div>
-          <nav aria-label="More information" className="flex flex-col gap-1">
-            <h2 className="mb-1 font-semibold">More information</h2>
-            {footerLinks.map(({ label, href }) => (
-              <a
-                key={href}
-                href={href}
-                className="w-fit text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex flex-col gap-3">
-            <h2 className="font-semibold">Join the community</h2>
-            <div className="flex flex-wrap gap-2">
-              <a
-                href="https://discord.com/invite/nYUAmrr"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Discord
-                <DiscordLogoIcon data-icon="inline-end" aria-hidden="true" />
-              </a>
-              <a
-                href="https://twitch.tv/puzzlekingdomgb"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Twitch
-                <TwitchLogoIcon data-icon="inline-end" aria-hidden="true" />
-              </a>
-            </div>
-            <a
-              href="mailto:puzzlekingdomgb@gmail.com"
-              className="flex w-fit items-center gap-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              <EnvelopeSimpleIcon aria-hidden="true" className="size-4" />
-              puzzlekingdomgb@gmail.com
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   )
 }

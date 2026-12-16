@@ -1,3 +1,4 @@
+import { LinkIcon } from "@phosphor-icons/react/dist/ssr"
 import type { SVGProps } from "react"
 
 // Paths from Simple Icons (CC0). Nintendo Switch was removed after v13.
@@ -25,4 +26,8 @@ function NintendoSwitchIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
-export { EpicGamesIcon, NintendoSwitchIcon, SteamIcon }
+function WebLinkIcon(props: { className?: string }) {
+  return <LinkIcon weight="bold" {...props} />
+}
+
+export { EpicGamesIcon, NintendoSwitchIcon, SteamIcon, WebLinkIcon }
