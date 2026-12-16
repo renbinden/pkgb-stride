@@ -104,7 +104,7 @@ function InfoSection({
             <h2>{title}</h2>
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-8 text-base wrap-anywhere">
+        <CardContent className="flex flex-col gap-6 text-base wrap-anywhere">
           {children}
         </CardContent>
       </Card>
@@ -122,7 +122,7 @@ function Topic({
   children: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 not-first:border-t not-first:pt-6">
       <Subheading id={id}>{title}</Subheading>
       {children}
     </div>

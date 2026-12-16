@@ -164,7 +164,7 @@ export default function Page() {
                   See schedule
                 </a>
               </div>
-              <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              <dl className="grid gap-x-8 gap-y-6 border-t pt-6 sm:grid-cols-2">
                 {keyFacts.map(({ label, value, Icon }) => (
                   <div key={label} className="flex items-center gap-3">
                     <div className="flex size-10 shrink-0 items-center justify-center bg-primary text-primary-foreground">
@@ -273,12 +273,9 @@ export default function Page() {
                     </span>
                     <span className="text-muted-foreground">{day.date}</span>
                   </h3>
-                  <ol className="flex flex-col">
+                  <ol className="flex flex-col gap-1">
                     {day.events.map(({ time, event }) => (
-                      <li
-                        key={time}
-                        className="flex gap-3 border-b border-border py-1.5"
-                      >
+                      <li key={time} className="flex gap-3 py-1.5">
                         <time className="w-12 shrink-0 font-mono text-muted-foreground tabular-nums">
                           {time}
                         </time>
@@ -286,7 +283,7 @@ export default function Page() {
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-2 flex items-center gap-2 text-muted-foreground">
+                  <p className="flex items-center gap-2 border-t pt-3 text-muted-foreground">
                     <TrophyIcon
                       aria-hidden="true"
                       className="size-4 shrink-0 text-accent-foreground"
@@ -369,7 +366,7 @@ export default function Page() {
                   Travel and location guide
                 </a>
               </div>
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-3 border-t pt-5">
                 <h3 className="font-heading text-base font-semibold">
                   Accessibility
                 </h3>
