@@ -6,7 +6,7 @@ export async function GET() {
   const user = await getSessionUser()
   if (!user?.isStaff) return new Response("Not found", { status: 404 })
 
-  const csv = toCsv(responseTable(await getStore().listPaidResponses()))
+  const csv = toCsv(responseTable(await getStore().listResponses()))
   const date = new Date().toISOString().slice(0, 10)
   // The BOM makes Excel read the file as UTF-8
   return new Response(`﻿${csv}`, {

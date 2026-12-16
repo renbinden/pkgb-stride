@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 
-import { startCheckout } from "@/app/checkout/actions"
+import { startCheckout, type CheckoutInput } from "@/app/checkout/actions"
 import { parseBasket, useStoredBasket } from "@/components/tickets/basket"
 import { PersonQuestionnaire } from "@/components/tickets/person-questionnaire"
 import { RequiredMark } from "@/components/tickets/required-mark"
@@ -69,7 +69,9 @@ function CheckoutSteps({
   const [agreedToRules, setAgreedToRules] = useState(false)
   const [rulesError, setRulesError] = useState(false)
   const [error, setError] = useState("")
-  const [submitting, setSubmitting] = useState(false)
+  const [submitting, setSubmitting] = useState<CheckoutInput["payment"] | null>(
+    null
+  )
   const heading = useRef<HTMLHeadingElement>(null)
   const rulesCheckbox = useRef<HTMLElement>(null)
   const previousStep = useRef(step)
@@ -85,7 +87,7 @@ function CheckoutSteps({
   useEffect(() => {
     // Coming back from PayPal with the browser's back button
     const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) setSubmitting(false)
+      if (event.persisted) setSubmitting(null)
     }
     window.addEventListener("pageshow", onPageShow)
     return () => window.removeEventListener("pageshow", onPageShow)
@@ -102,18 +104,19 @@ function CheckoutSteps({
     return step === reviewStep && name ? String(name) : `Person ${index + 1}`
   }
 
-  async function pay() {
+  async function placeOrder(payment: CheckoutInput["payment"]) {
     if (!agreedToRules) {
       setRulesError(true)
       rulesCheckbox.current?.focus()
       return
     }
-    setSubmitting(true)
+    setSubmitting(payment)
     setError("")
     try {
       const result = await startCheckout({
         email: email.trim(),
         agreedToRules,
+        payment,
         people: people.map((tickets, index) => ({
           ticketIds: tickets.map(({ id }) => id),
           answers: answers[index],
@@ -127,7 +130,7 @@ function CheckoutSteps({
     } catch {
       setError("Something went wrong. You haven't been charged.")
     }
-    setSubmitting(false)
+    setSubmitting(null)
   }
 
   let title = "Review your order"
@@ -203,7 +206,10 @@ function CheckoutSteps({
 
       {step === reviewStep && (
         <>
-          <p className="break-words">Tickets will be emailed to {email}.</p>
+          <p className="break-words">
+            If you pay now, tickets will be emailed to {email}. If you pay on
+            the door, you&apos;ll get an order reference to bring with you.
+          </p>
           <ul className="flex flex-col gap-4">
             {people.map((tickets, index) => (
               <li key={index}>
@@ -214,7 +220,7 @@ function CheckoutSteps({
                   <Button
                     variant="ghost"
                     size="xs"
-                    disabled={submitting}
+                    disabled={submitting !== null}
                     aria-label={`Edit ${personName(index)}`}
                     onClick={() => setStep(index + 1)}
                   >
@@ -240,7 +246,7 @@ function CheckoutSteps({
                 ref={rulesCheckbox}
                 id="agree-to-rules"
                 required
-                disabled={submitting}
+                disabled={submitting !== null}
                 checked={agreedToRules}
                 aria-invalid={rulesError}
                 aria-describedby={rulesError ? "rules-error" : undefined}
@@ -276,14 +282,26 @@ function CheckoutSteps({
           <div className="flex flex-wrap justify-between gap-2">
             <Button
               variant="outline"
-              disabled={submitting}
+              disabled={submitting !== null}
               onClick={() => setStep(0)}
             >
               Change email
             </Button>
-            <Button disabled={submitting} onClick={pay}>
-              {submitting ? "Please wait…" : "Pay with PayPal"}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                disabled={submitting !== null}
+                onClick={() => placeOrder("door")}
+              >
+                {submitting === "door" ? "Please wait…" : "Pay on the door"}
+              </Button>
+              <Button
+                disabled={submitting !== null}
+                onClick={() => placeOrder("paypal")}
+              >
+                {submitting === "paypal" ? "Please wait…" : "Pay with PayPal"}
+              </Button>
+            </div>
           </div>
         </>
       )}

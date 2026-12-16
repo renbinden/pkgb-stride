@@ -13,15 +13,16 @@ export const metadata: Metadata = {
 
 export default async function ResponsesPage() {
   await requireStaff("/staff/responses")
-  const responses = await getStore().listPaidResponses()
+  const responses = await getStore().listResponses()
+  const unpaid = responses.filter(({ paid }) => !paid).length
   const { header, rows } = responseTable(responses)
 
   return (
     <CheckoutShell title="Responses" wide>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p>
-          {responses.length} {responses.length === 1 ? "person" : "people"} on
-          paid orders
+          {responses.length} {responses.length === 1 ? "person" : "people"}
+          {unpaid > 0 && `, ${unpaid} unpaid`}
         </p>
         <a href="/staff/responses/csv" className={buttonVariants()}>
           Export CSV

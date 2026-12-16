@@ -15,6 +15,7 @@ import { MAX_PEOPLE, totalPence, validSelection } from "@/lib/tickets"
 const checkoutSchema = z.object({
   email: z.email().max(254),
   agreedToRules: z.literal(true),
+  payment: z.enum(["paypal", "door"]),
   people: z
     .array(
       z.object({
@@ -46,7 +47,8 @@ export async function startCheckout(
   if (!parsed.success) {
     return { error: "Some of your details aren't valid. Please check them." }
   }
-  const { email, people } = parsed.data
+  const { email, people, payment } = parsed.data
+  const payOnDoor = payment === "door"
 
   try {
     assertCheckoutConfigured()
@@ -86,6 +88,7 @@ export async function startCheckout(
       const order = encodeDemoOrder({
         email,
         totalPence: totalPence(tickets),
+        payOnDoor,
         attendees: attendees.map(({ badgeName, tickets }) => ({
           badgeName,
           tickets: tickets.map(({ name, pricePence }) => ({
@@ -94,7 +97,9 @@ export async function startCheckout(
           })),
         })),
       })
-      return { url: `/checkout/demo?order=${order}` }
+      return {
+        url: `/checkout/demo${payOnDoor ? "/complete" : ""}?order=${order}`,
+      }
     }
     const items = new Map<
       string,
@@ -113,7 +118,15 @@ export async function startCheckout(
 
     const id = randomUUID()
     const total = totalPence(tickets)
-    await store.createOrder({ id, email, userId, totalPence: total, attendees })
+    await store.createOrder({
+      id,
+      email,
+      userId,
+      status: payOnDoor ? "pay_on_door" : "pending",
+      totalPence: total,
+      attendees,
+    })
+    if (payOnDoor) return { url: `/checkout/complete?order=${id}` }
     try {
       const { paypalOrderId, approveUrl } = await getPayPal().createOrder({
         id,
@@ -129,8 +142,9 @@ export async function startCheckout(
   } catch (error) {
     console.error("Checkout failed:", error)
     return {
-      error:
-        "We couldn't start your payment. You haven't been charged, so please try again.",
+      error: payOnDoor
+        ? "We couldn't place your order. Please try again."
+        : "We couldn't start your payment. You haven't been charged, so please try again.",
     }
   }
 }

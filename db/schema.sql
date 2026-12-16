@@ -16,8 +16,9 @@ CREATE TABLE IF NOT EXISTS orders (
   -- payment_pending: PayPal is still processing the payment
   -- paid:            complete
   -- review:          the payment didn't match the order; needs a human
+  -- pay_on_door:     unpaid; the buyer will pay at the event
   status text NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending', 'capturing', 'payment_pending', 'paid', 'review')),
+    CHECK (status IN ('pending', 'capturing', 'payment_pending', 'paid', 'review', 'pay_on_door')),
   total_pence integer NOT NULL CHECK (total_pence > 0),
   email text NOT NULL,
   capture_id text,
@@ -55,6 +56,11 @@ ALTER TABLE orders
 ALTER TABLE attendees
   ADD COLUMN IF NOT EXISTS holder_email text,
   ADD COLUMN IF NOT EXISTS holder_user_id uuid REFERENCES users (id) ON DELETE SET NULL;
+
+-- Added with paying on the door, for tables created before it
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_status_check;
+ALTER TABLE orders ADD CONSTRAINT orders_status_check
+  CHECK (status IN ('pending', 'capturing', 'payment_pending', 'paid', 'review', 'pay_on_door'));
 
 CREATE INDEX IF NOT EXISTS orders_user_id ON orders (user_id);
 CREATE INDEX IF NOT EXISTS orders_email ON orders (lower(email));

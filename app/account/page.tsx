@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 const statusNotes: Partial<Record<OrderStatus, string>> = {
   capturing: "Payment in progress",
   payment_pending: "Payment pending",
+  pay_on_door: "Unpaid: pay on the door",
   review: "There was a problem with this payment. Please contact us.",
 }
 

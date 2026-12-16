@@ -7,6 +7,7 @@ export function responseTable(responses: Response[]) {
   const fields = answerFields()
   const header = [
     "Order",
+    "Payment",
     "Ticket codes",
     "Tickets",
     "Buyer email",
@@ -15,6 +16,7 @@ export function responseTable(responses: Response[]) {
   ]
   const rows = responses.map((response) => [
     response.orderId,
+    response.paid ? "Paid" : "Unpaid",
     response.tickets.map(({ code }) => code).join("; "),
     response.tickets.map(({ name }) => name).join("; "),
     response.buyerEmail,

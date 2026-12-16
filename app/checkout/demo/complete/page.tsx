@@ -42,8 +42,9 @@ export default async function DemoCompletePage({
     <CheckoutShell title="Demo complete">
       <ClearBasket />
       <p role="status" className="break-words">
-        On the real site, tickets would now be emailed to {order.email}. This
-        was a demo: no payment was taken and no tickets were issued.
+        {order.payOnDoor
+          ? "On the real site, your order would now be recorded as unpaid, to pay on the door. This was a demo: nothing was recorded."
+          : `On the real site, tickets would now be emailed to ${order.email}. This was a demo: no payment was taken and no tickets were issued.`}
       </p>
       <ul className="flex flex-col gap-4">
         {order.attendees.map((attendee, index) => (
@@ -59,18 +60,20 @@ export default async function DemoCompletePage({
         ))}
       </ul>
       <p className="flex justify-between border-t pt-4 font-semibold">
-        <span>Total</span>
+        <span>{order.payOnDoor ? "To pay on the door" : "Total"}</span>
         <span>{formatPrice(order.totalPence)}</span>
       </p>
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Preview of the ticket email</h2>
-        <iframe
-          title="Ticket email preview"
-          srcDoc={emailHtml}
-          sandbox=""
-          className="h-96 w-full rounded-md bg-white"
-        />
-      </section>
+      {!order.payOnDoor && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-semibold">Preview of the ticket email</h2>
+          <iframe
+            title="Ticket email preview"
+            srcDoc={emailHtml}
+            sandbox=""
+            className="h-96 w-full rounded-md bg-white"
+          />
+        </section>
+      )}
       <Link href="/" className={buttonVariants({ className: "self-start" })}>
         Back to homepage
       </Link>

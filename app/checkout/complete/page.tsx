@@ -22,6 +22,7 @@ export default async function CompletePage({
   if (!order) notFound()
 
   const paid = order.status === "paid"
+  const payOnDoor = order.status === "pay_on_door"
   let title = "Checking your payment"
   let message =
     "We couldn't confirm your payment yet. Please don't pay again; check again in a moment."
@@ -34,6 +35,9 @@ export default async function CompletePage({
     title = "Payment pending"
     message =
       "PayPal is still processing your payment. Save this page and check again later to get your tickets."
+  } else if (payOnDoor) {
+    title = "Order received"
+    message = `Your order is unpaid. Please pay ${formatPrice(order.totalPence)} on the door. Save this page, as you'll need the reference below.`
   } else if (order.status === "review") {
     message =
       "There was a problem with your payment. Please don't pay again; contact us with the reference below."
@@ -45,6 +49,7 @@ export default async function CompletePage({
       <p role="status">{message}</p>
       {typeof retry === "string" &&
         order.status !== "review" &&
+        !payOnDoor &&
         !order.emailSentAt && (
           // A plain link, because this route must not be prefetched
           <a
@@ -68,11 +73,11 @@ export default async function CompletePage({
         ))}
       </ul>
       <p className="flex justify-between border-t pt-4 font-semibold">
-        <span>Total</span>
+        <span>{payOnDoor ? "To pay on the door" : "Total"}</span>
         <span>{formatPrice(order.totalPence)}</span>
       </p>
       <p className="break-all text-muted-foreground">Reference: {order.id}</p>
-      {(paid || order.status === "payment_pending") && (
+      {(paid || payOnDoor || order.status === "payment_pending") && (
         <Link href="/" className={buttonVariants({ className: "self-start" })}>
           Back to homepage
         </Link>

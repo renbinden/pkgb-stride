@@ -8,7 +8,12 @@ import type { Payment } from "@/lib/paypal/types"
 import type { Answers } from "@/lib/registration"
 
 export type OrderStatus =
-  "pending" | "capturing" | "payment_pending" | "paid" | "review"
+  | "pending"
+  | "capturing"
+  | "payment_pending"
+  | "paid"
+  | "review"
+  | "pay_on_door"
 
 export type Attendee = {
   badgeName: string
@@ -28,11 +33,12 @@ export type NewOrder = {
   totalPence: number
   email: string
   userId?: string | null
+  status: "pending" | "pay_on_door"
   attendees: Attendee[]
 }
 
 /** Leaves out attendees' answers, which only staff can read. */
-export type Order = Omit<NewOrder, "attendees" | "userId"> & {
+export type Order = Omit<NewOrder, "attendees" | "userId" | "status"> & {
   approveUrl: string | null
   status: OrderStatus
   emailSentAt: Date | null
@@ -48,7 +54,7 @@ interface Store {
   /** Never changes an order that's already paid. */
   setStatus(id: string, status: OrderStatus, payment?: Payment): Promise<void>
   setEmailSent(id: string): Promise<void>
-  /** Unpaid orders can contain sensitive answers, so they aren't kept. */
+  /** Abandoned orders can contain sensitive answers, so they aren't kept. */
   deleteAbandonedOrders(): Promise<void>
 
   /**
@@ -65,7 +71,8 @@ interface Store {
     ownerId: string
     email: string | null
   }): Promise<boolean>
-  listPaidResponses(): Promise<Response[]>
+  /** Everyone on orders that are paid or will be paid on the door. */
+  listResponses(): Promise<Response[]>
 }
 
 export type Login = {
@@ -97,6 +104,7 @@ export type AccountOrder = {
 
 export type Response = {
   orderId: string
+  paid: boolean
   buyerEmail: string
   transferredTo: string | null
   badgeName: string
@@ -182,9 +190,15 @@ const postgresStore: Store = {
     try {
       await client.query("BEGIN")
       await client.query(
-        `INSERT INTO orders (id, total_pence, email, user_id)
-         VALUES ($1, $2, $3, $4)`,
-        [order.id, order.totalPence, order.email, order.userId ?? null]
+        `INSERT INTO orders (id, total_pence, email, user_id, status)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [
+          order.id,
+          order.totalPence,
+          order.email,
+          order.userId ?? null,
+          order.status,
+        ]
       )
       for (const attendee of order.attendees) {
         const { rows } = await client.query(
@@ -346,17 +360,18 @@ const postgresStore: Store = {
     return rowCount === 1
   },
 
-  async listPaidResponses() {
+  async listResponses() {
     const { rows } = await pool().query(
-      `SELECT o.email AS buyer_email, a.answers, a.holder_email, ${ATTENDEE_COLUMNS}
+      `SELECT o.email AS buyer_email, o.status, a.answers, a.holder_email, ${ATTENDEE_COLUMNS}
        FROM orders o JOIN attendees a ON a.order_id = o.id
-       WHERE o.status = 'paid'
-       ORDER BY o.paid_at, a.id`
+       WHERE o.status IN ('paid', 'pay_on_door')
+       ORDER BY COALESCE(o.paid_at, o.created_at), a.id`
     )
     return rows.map((row) => {
       const { orderId, badgeName, tickets } = heldAttendee(row)
       return {
         orderId,
+        paid: row.status === "paid",
         badgeName,
         tickets,
         buyerEmail: row.buyer_email,
@@ -405,7 +420,6 @@ const memoryStore: Store = {
       userId: userId ?? null,
       createdAt: new Date(),
       approveUrl: null,
-      status: "pending",
       emailSentAt: null,
       attendees: order.attendees.map((attendee) => ({
         ...attendee,
@@ -512,12 +526,13 @@ const memoryStore: Store = {
     return true
   },
 
-  async listPaidResponses() {
+  async listResponses() {
     return [...memoryOrders.values()]
-      .filter((order) => order.status === "paid")
+      .filter(({ status }) => status === "paid" || status === "pay_on_door")
       .flatMap((order) =>
         order.attendees.map((attendee) => ({
           orderId: order.id,
+          paid: order.status === "paid",
           buyerEmail: order.email,
           transferredTo: attendee.holderEmail,
           badgeName: attendee.badgeName,

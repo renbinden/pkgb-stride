@@ -3,6 +3,7 @@ import { z } from "zod"
 const demoOrderSchema = z.object({
   email: z.string().max(254),
   totalPence: z.number().int().nonnegative(),
+  payOnDoor: z.boolean(),
   attendees: z
     .array(
       z.object({
