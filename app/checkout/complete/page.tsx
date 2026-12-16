@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { CheckoutShell } from "@/components/tickets/checkout-shell"
@@ -71,6 +72,11 @@ export default async function CompletePage({
         <span>{formatPrice(order.totalPence)}</span>
       </p>
       <p className="break-all text-muted-foreground">Reference: {order.id}</p>
+      {(paid || order.status === "payment_pending") && (
+        <Link href="/" className={buttonVariants({ className: "self-start" })}>
+          Back to homepage
+        </Link>
+      )}
     </CheckoutShell>
   )
 }

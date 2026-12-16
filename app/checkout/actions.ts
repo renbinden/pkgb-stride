@@ -14,6 +14,7 @@ import { MAX_PEOPLE, totalPence, validSelection } from "@/lib/tickets"
 
 const checkoutSchema = z.object({
   email: z.email().max(254),
+  agreedToRules: z.literal(true),
   people: z
     .array(
       z.object({

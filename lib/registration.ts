@@ -17,6 +17,8 @@ export type Question = {
 
 const DEFAULT_MAX_LENGTH = 200
 
+export const REQUIRED_NOTE = "Required fields are marked with *."
+
 const dayNames: Record<Day, string> = {
   fri: "Friday",
   sat: "Saturday",
@@ -108,25 +110,25 @@ export function questionsFor(tickets: Ticket[], answers: Answers): Question[] {
 
   const questions: Question[] = [
     {
-      id: "badge-name",
-      title: "What name would you like on your name badge?",
-      type: "text",
+      id: "about",
+      title: "About you",
+      description: REQUIRED_NOTE,
+      type: "fields",
       required: true,
       maxLength: 60,
-    },
-    {
-      id: "pronouns",
-      title: "What are your pronouns?",
-      type: "text",
-      required: false,
-      maxLength: 60,
-    },
-    {
-      id: "discord",
-      title: "What is your Discord username?",
-      type: "text",
-      required: playing,
-      maxLength: 60,
+      fields: [
+        {
+          id: "badge-name",
+          title: "What name would you like on your name badge?",
+          required: true,
+        },
+        { id: "pronouns", title: "What are your pronouns?" },
+        {
+          id: "discord",
+          title: "What is your Discord username?",
+          required: playing,
+        },
+      ],
     },
   ]
 
@@ -155,7 +157,7 @@ export function questionsFor(tickets: Ticket[], answers: Answers): Question[] {
       questions.push({
         id: `game-${key}`,
         title: game.name,
-        description: "Leave blank any seeding you don't have.",
+        description: REQUIRED_NOTE,
         type: "fields",
         required: true,
         fields: [

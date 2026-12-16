@@ -4,6 +4,7 @@ import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionn
 import { cn } from "cn"
 import { useState, type ReactNode } from "react"
 
+import { RequiredMark } from "@/components/tickets/required-mark"
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -111,9 +112,12 @@ function FieldsQuestion({
         next.focus()
       }}
     >
-      {question.fields?.map(({ id, title }) => (
+      {question.fields?.map(({ id, title, required }) => (
         <label key={id} className="flex flex-col gap-1">
-          {title}
+          <span>
+            {title}
+            {required && <RequiredMark />}
+          </span>
           <QuestionnaireInput
             autoComplete="off"
             className={cn(
@@ -199,7 +203,11 @@ export function PersonQuestionnaire({
               }
             }}
           >
-            <QuestionnaireTitle>{question.title}</QuestionnaireTitle>
+            <QuestionnaireTitle>
+              {question.title}
+              {/* Questions with several fields mark each one instead */}
+              {question.required && !question.fields && <RequiredMark />}
+            </QuestionnaireTitle>
             {question.description && (
               <QuestionnaireDescription>
                 {question.description}

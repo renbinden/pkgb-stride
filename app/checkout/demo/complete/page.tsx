@@ -1,9 +1,11 @@
 import { render } from "@react-email/render"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { CheckoutShell } from "@/components/tickets/checkout-shell"
 import { ClearBasket } from "@/components/tickets/clear-basket"
+import { buttonVariants } from "@/components/ui/button"
 import { isDemo } from "@/lib/config"
 import { decodeDemoOrder } from "@/lib/demo"
 import { TicketEmail } from "@/lib/email/ticket-email"
@@ -69,6 +71,9 @@ export default async function DemoCompletePage({
           className="h-96 w-full rounded-md bg-white"
         />
       </section>
+      <Link href="/" className={buttonVariants({ className: "self-start" })}>
+        Back to homepage
+      </Link>
     </CheckoutShell>
   )
 }

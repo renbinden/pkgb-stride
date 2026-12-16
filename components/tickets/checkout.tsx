@@ -6,8 +6,10 @@ import { useEffect, useRef, useState } from "react"
 import { startCheckout } from "@/app/checkout/actions"
 import { parseBasket, useStoredBasket } from "@/components/tickets/basket"
 import { PersonQuestionnaire } from "@/components/tickets/person-questionnaire"
+import { RequiredMark } from "@/components/tickets/required-mark"
 import { Button, buttonVariants } from "@/components/ui/button"
-import type { Answers } from "@/lib/registration"
+import { Checkbox } from "@/components/ui/checkbox"
+import { REQUIRED_NOTE, type Answers } from "@/lib/registration"
 import {
   formatPrice,
   MAX_PEOPLE,
@@ -64,9 +66,12 @@ function CheckoutSteps({
     people.map(() => ({}))
   )
   const [reviewed, setReviewed] = useState(false)
+  const [agreedToRules, setAgreedToRules] = useState(false)
+  const [rulesError, setRulesError] = useState(false)
   const [error, setError] = useState("")
   const [submitting, setSubmitting] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
+  const rulesCheckbox = useRef<HTMLElement>(null)
   const previousStep = useRef(step)
   const reviewStep = people.length + 1
 
@@ -98,11 +103,17 @@ function CheckoutSteps({
   }
 
   async function pay() {
+    if (!agreedToRules) {
+      setRulesError(true)
+      rulesCheckbox.current?.focus()
+      return
+    }
     setSubmitting(true)
     setError("")
     try {
       const result = await startCheckout({
         email: email.trim(),
+        agreedToRules,
         people: people.map((tickets, index) => ({
           ticketIds: tickets.map(({ id }) => id),
           answers: answers[index],
@@ -143,8 +154,12 @@ function CheckoutSteps({
           advance(1)
         }}
       >
+        <p className="text-muted-foreground">{REQUIRED_NOTE}</p>
         <label className="flex flex-col gap-2">
-          Email address
+          <span>
+            Email address
+            <RequiredMark />
+          </span>
           <input
             type="email"
             required
@@ -219,6 +234,40 @@ function CheckoutSteps({
             <span>Total</span>
             <span>{formatPrice(totalPence(people.flat()))}</span>
           </p>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-3">
+              <Checkbox
+                ref={rulesCheckbox}
+                id="agree-to-rules"
+                required
+                disabled={submitting}
+                checked={agreedToRules}
+                aria-invalid={rulesError}
+                aria-describedby={rulesError ? "rules-error" : undefined}
+                onCheckedChange={(checked) => {
+                  setAgreedToRules(checked)
+                  setRulesError(false)
+                }}
+              />
+              <label htmlFor="agree-to-rules">
+                I agree to the{" "}
+                <a
+                  href="/info#rules-general"
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-4"
+                >
+                  rules
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </label>
+            </div>
+            {rulesError && (
+              <p id="rules-error" role="alert" className="text-destructive">
+                Agree to the rules to continue.
+              </p>
+            )}
+          </div>
           {error && (
             <p role="alert" className="text-destructive">
               {error}
