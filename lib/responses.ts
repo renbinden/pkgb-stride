@@ -1,10 +1,44 @@
 import "server-only"
 
 import type { Response } from "@/lib/db"
-import { answerFields } from "@/lib/registration"
+import type { Permission } from "@/lib/permissions"
+import { answerFields, dayNames, tournaments } from "@/lib/registration"
+import { ticketConfig } from "@/lib/tickets"
 
-export function responseTable(responses: Response[]) {
-  const fields = answerFields()
+export type ResponseFilter = { day?: string; tournament?: string }
+
+/** Ignores anything that isn't a real day or tournament. */
+export function parseFilter(
+  params: Record<string, string | string[] | undefined>
+): ResponseFilter {
+  return {
+    day: Object.keys(dayNames).find((day) => day === params.day),
+    tournament: tournaments.find(({ id }) => id === params.tournament)?.id,
+  }
+}
+
+export function filterResponses(
+  responses: Response[],
+  { day, tournament }: ResponseFilter
+) {
+  return responses.filter(
+    ({ tickets, answers }) =>
+      (!day ||
+        tickets.some(({ productId }) =>
+          ticketConfig[productId]?.days.some((d) => d === day)
+        )) &&
+      (!tournament || (answers.tournaments ?? []).includes(tournament))
+  )
+}
+
+export function responseTable(
+  responses: Response[],
+  permissions: Permission[]
+) {
+  const fields = answerFields().filter(
+    ({ id }) =>
+      id !== "accessibility" || permissions.includes("view-accessibility")
+  )
   const header = [
     "Order",
     "Payment",
@@ -12,6 +46,7 @@ export function responseTable(responses: Response[]) {
     "Tickets",
     "Buyer email",
     "Transferred to",
+    "Checked in",
     ...fields.map(({ title }) => title),
   ]
   const rows = responses.map((response) => [
@@ -21,6 +56,10 @@ export function responseTable(responses: Response[]) {
     response.tickets.map(({ name }) => name).join("; "),
     response.buyerEmail,
     response.transferredTo ?? "",
+    response.tickets
+      .filter(({ checkedInAt }) => checkedInAt)
+      .map(({ name }) => name)
+      .join("; "),
     ...fields.map(({ id }) => {
       const answer = response.answers[id] ?? ""
       return Array.isArray(answer) ? answer.join("; ") : answer

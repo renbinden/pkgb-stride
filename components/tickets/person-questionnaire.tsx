@@ -21,9 +21,11 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@/components/ui/questionnaire"
+import { Button } from "@/components/ui/button"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   missingGroups,
+  profileAnswers,
   questionsFor,
   type Answers,
   type Question,
@@ -137,18 +139,24 @@ function FieldsQuestion({
 export function PersonQuestionnaire({
   tickets,
   answers,
+  profile,
   onAnswer,
   onDone,
   children,
 }: {
   tickets: Ticket[]
   answers: Answers
+  /** Questions this already answers are left out. */
+  profile?: Answers
   onAnswer: (id: string, answer: string | string[]) => void
   onDone: () => void
   children?: ReactNode
 }) {
   const [attempted, setAttempted] = useState(false)
-  const questions = questionsFor(tickets, answers)
+  const allQuestions = questionsFor(tickets, answers)
+  const questions = profile
+    ? allQuestions.filter((question) => !profileAnswers(question, profile))
+    : allQuestions
 
   function partlyAnswered(question: Question) {
     if (question.fields) {
@@ -169,6 +177,18 @@ export function PersonQuestionnaire({
   // mistake until they've tried to continue
   function noteAttempt() {
     if (questions.some(partlyAnswered)) setAttempted(true)
+  }
+
+  if (questions.length === 0) {
+    return (
+      <div className="flex flex-col gap-6">
+        <p>Your profile already answers everything for these tickets.</p>
+        <Button className="self-end" onClick={onDone}>
+          Continue
+        </Button>
+        {children}
+      </div>
+    )
   }
 
   return (

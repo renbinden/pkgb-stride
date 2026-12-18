@@ -26,6 +26,31 @@ export const ticketConfig: Record<string, TicketConfig> = {
   "STRIDE27-WATCH-SUN": { pricePence: 500, kind: "watch", days: ["sun"] },
 }
 
+const eventDates: Record<Day, string> = {
+  fri: "2027-03-19",
+  sat: "2027-03-20",
+  sun: "2027-03-21",
+}
+
+export function isForToday(productId: string) {
+  // en-CA formats dates as YYYY-MM-DD
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+  }).format(new Date())
+  const days = ticketConfig[productId]?.days ?? []
+  return days.some((day) => eventDates[day] === today)
+}
+
+/** Rebuilds tickets on sale from ones already bought. */
+export function boughtTickets(
+  tickets: { productId: string; name: string }[]
+): Ticket[] {
+  return tickets.flatMap(({ productId, name }) => {
+    const config = ticketConfig[productId]
+    return config ? [{ ...config, id: productId, name, description: "" }] : []
+  })
+}
+
 export function ticketsClash(a: Ticket, b: Ticket) {
   return a.id !== b.id && a.days.some((day) => b.days.includes(day))
 }

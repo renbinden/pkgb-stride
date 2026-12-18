@@ -38,6 +38,10 @@ export default async function CompletePage({
   } else if (payOnDoor) {
     title = "Order received"
     message = `Your order is unpaid. Please pay ${formatPrice(order.totalPence)} on the door. Save this page, as you'll need the reference below.`
+  } else if (order.status === "cancelled") {
+    title = "Order cancelled"
+    message =
+      "This order has been cancelled. If you weren't expecting that, contact us with the reference below."
   } else if (order.status === "review") {
     message =
       "There was a problem with your payment. Please don't pay again; contact us with the reference below."
@@ -49,6 +53,7 @@ export default async function CompletePage({
       <p role="status">{message}</p>
       {typeof retry === "string" &&
         order.status !== "review" &&
+        order.status !== "cancelled" &&
         !payOnDoor &&
         !order.emailSentAt && (
           // A plain link, because this route must not be prefetched

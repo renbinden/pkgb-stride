@@ -19,7 +19,7 @@ const DEFAULT_MAX_LENGTH = 200
 
 export const REQUIRED_NOTE = "Required fields are marked with *."
 
-const dayNames: Record<Day, string> = {
+export const dayNames: Record<Day, string> = {
   fri: "Friday",
   sat: "Saturday",
   sun: "Sunday",
@@ -74,7 +74,7 @@ const games = {
   },
 } satisfies Record<string, Game>
 
-const tournaments: {
+export const tournaments: {
   id: string
   name: string
   day: Day
@@ -259,8 +259,8 @@ export function validateAnswers(
   return result
 }
 
-/** Every answer anyone can give, in the order the form asks for them. */
-export function answerFields(): { id: string; title: string }[] {
+/** Every question anyone can be asked, in order. */
+function allQuestions() {
   const everything: Ticket = {
     id: "",
     name: "",
@@ -270,7 +270,58 @@ export function answerFields(): { id: string; title: string }[] {
     days: ["fri", "sat", "sun"],
   }
   const allTournaments = { tournaments: tournaments.map(({ id }) => id) }
-  return questionsFor([everything], allTournaments).flatMap(
+  return questionsFor([everything], allTournaments)
+}
+
+/** Every answer anyone can give, in the order the form asks for them. */
+export function answerFields(): { id: string; title: string }[] {
+  return allQuestions().flatMap(
     ({ id, title, fields }) => fields ?? [{ id, title }]
   )
+}
+
+/** What people can save to their account. Tournaments depend on tickets. */
+export function profileQuestions() {
+  return allQuestions().filter(({ id }) => id !== "tournaments")
+}
+
+/** Everything in a profile is optional. Returns null if any are invalid. */
+export function validateProfile(input: Answers): Answers | null {
+  const result: Answers = {}
+  for (const question of profileQuestions()) {
+    for (const { id } of question.fields ?? [question]) {
+      const answer = input[id]
+      const value = typeof answer === "string" ? answer.trim() : ""
+      if (!value) continue
+      if (question.choices && !question.choices.some((c) => c.value === value))
+        return null
+      if (question.maxLength && value.length > question.maxLength) return null
+      result[id] = value
+    }
+  }
+  return result
+}
+
+/** Drops tournaments that no longer match someone's tickets. */
+export function pruneTournaments(tickets: Ticket[], answers: Answers): Answers {
+  const { tournaments: chosen, ...rest } = answers
+  const allowed = questionsFor(tickets, answers).find(
+    ({ id }) => id === "tournaments"
+  )?.choices
+  const kept = [chosen ?? []]
+    .flat()
+    .filter((id) => allowed?.some(({ value }) => value === id))
+  return kept.length > 0 ? { ...rest, tournaments: kept } : rest
+}
+
+/** Whether a profile answers enough of a question to not ask it again. */
+export function profileAnswers(question: Question, profile: Answers) {
+  if (question.type === "multiple") return false
+  if (question.fields) {
+    return question.fields.every(({ id, required }) => !required || profile[id])
+  }
+  const answer = profile[question.id]
+  return question.choices
+    ? question.choices.some(({ value }) => value === answer)
+    : Boolean(answer)
 }

@@ -21,9 +21,11 @@ import {
 export function Checkout({
   tickets,
   defaultEmail = "",
+  profile = {},
 }: {
   tickets: Ticket[]
   defaultEmail?: string
+  profile?: Answers
 }) {
   const stored = useStoredBasket()
   if (stored === null) return <p>Loading…</p>
@@ -48,22 +50,36 @@ export function Checkout({
       </>
     )
   }
-  return <CheckoutSteps people={people} defaultEmail={defaultEmail} />
+  return (
+    <CheckoutSteps
+      people={people}
+      defaultEmail={defaultEmail}
+      profile={profile}
+    />
+  )
 }
 
 // Steps: email address, then one per person, then review
 function CheckoutSteps({
   people: initialPeople,
   defaultEmail,
+  profile,
 }: {
   people: Ticket[][]
   defaultEmail: string
+  profile: Answers
 }) {
   const [people] = useState(initialPeople)
   const [step, setStep] = useState(0)
   const [email, setEmail] = useState(defaultEmail)
-  const [answers, setAnswers] = useState<Answers[]>(() =>
+  const hasProfile = Object.keys(profile).length > 0
+  // Which person the profile belongs to, or -1 if they're only buying for others
+  const [self, setSelf] = useState(hasProfile ? 0 : -1)
+  const [entered, setEntered] = useState<Answers[]>(() =>
     people.map(() => ({}))
+  )
+  const answers = entered.map((person, index) =>
+    index === self ? { ...profile, ...person } : person
   )
   const [reviewed, setReviewed] = useState(false)
   const [agreedToRules, setAgreedToRules] = useState(false)
@@ -173,6 +189,28 @@ function CheckoutSteps({
             onChange={(event) => setEmail(event.target.value)}
           />
         </label>
+        {hasProfile && (
+          <label className="flex flex-col gap-2">
+            <span>Which tickets are yours?</span>
+            <span className="text-muted-foreground">
+              We&apos;ll use your profile so you don&apos;t have to answer
+              everything again.
+            </span>
+            <select
+              className="h-11 border-b border-input bg-card text-base outline-none focus-visible:border-ring"
+              value={self}
+              onChange={(event) => setSelf(Number(event.target.value))}
+            >
+              {people.map((tickets, index) => (
+                <option key={index} value={index}>
+                  Person {index + 1}:{" "}
+                  {tickets.map(({ name }) => name).join(", ")}
+                </option>
+              ))}
+              <option value={-1}>None, they&apos;re for other people</option>
+            </select>
+          </label>
+        )}
         <Button type="submit" className="self-end">
           Continue
         </Button>
@@ -182,10 +220,13 @@ function CheckoutSteps({
       {people.map((tickets, index) => (
         <div key={index} hidden={step !== index + 1}>
           <PersonQuestionnaire
+            // Starts again when the profile starts or stops hiding questions
+            key={String(index === self && !reviewed)}
+            profile={index === self && !reviewed ? profile : undefined}
             tickets={tickets}
             answers={answers[index]}
             onAnswer={(id, answer) =>
-              setAnswers((current) =>
+              setEntered((current) =>
                 current.map((person, i) =>
                   i === index ? { ...person, [id]: answer } : person
                 )

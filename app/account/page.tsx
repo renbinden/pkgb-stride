@@ -1,10 +1,14 @@
 import type { Metadata } from "next"
 
-import { TakeBackForm, TransferForm } from "@/components/account/transfer-form"
+import { ProfileForm } from "@/components/account/profile-form"
+import { TransferControls } from "@/components/account/transfer-controls"
+import { StaffNav } from "@/components/staff/staff-nav"
 import { CheckoutShell } from "@/components/tickets/checkout-shell"
 import { buttonVariants } from "@/components/ui/button"
 import { requireAccount } from "@/lib/auth0"
-import { getStore, type OrderStatus } from "@/lib/db"
+import { barcodeSvg } from "@/lib/barcode"
+import { getStore, type HeldTicket, type OrderStatus } from "@/lib/db"
+import { profileQuestions } from "@/lib/registration"
 
 export const metadata: Metadata = {
   title: "Your account | Stride 2027",
@@ -15,19 +19,49 @@ const statusNotes: Partial<Record<OrderStatus, string>> = {
   capturing: "Payment in progress",
   payment_pending: "Payment pending",
   pay_on_door: "Unpaid: pay on the door",
+  cancelled: "Cancelled",
   review: "There was a problem with this payment. Please contact us.",
 }
 
 function TicketList({
   tickets,
+  showCodes,
 }: {
   tickets: { code: string; name: string }[]
+  showCodes: boolean
 }) {
   return (
     <ul className="text-sm text-muted-foreground">
       {tickets.map((ticket) => (
         <li key={ticket.code}>
-          {ticket.name} · <span className="font-mono">{ticket.code}</span>
+          {ticket.name}
+          {showCodes && (
+            <>
+              {" "}
+              · <span className="font-mono">{ticket.code}</span>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Barcodes({ tickets }: { tickets: HeldTicket[] }) {
+  return (
+    <ul className="flex flex-col gap-4">
+      {tickets.map(({ code, name, checkedInAt }) => (
+        <li key={code} className="flex flex-col gap-2">
+          <p>
+            {name}
+            {checkedInAt && " · Checked in"}
+          </p>
+          <div
+            aria-hidden="true"
+            className="max-w-md bg-white [&>svg]:block [&>svg]:w-full"
+            dangerouslySetInnerHTML={{ __html: barcodeSvg(code) }}
+          />
+          <p className="font-mono text-sm">{code}</p>
         </li>
       ))}
     </ul>
@@ -48,15 +82,7 @@ export default async function AccountPage() {
         <p className="break-words">
           Logged in as {sessionUser.name ?? sessionUser.email}
         </p>
-        <div className="flex gap-2">
-          {sessionUser.isStaff && (
-            <a
-              href="/staff/responses"
-              className={buttonVariants({ variant: "outline" })}
-            >
-              Staff
-            </a>
-          )}
+        <div className="flex flex-wrap gap-2">
           <a
             href="/auth/logout"
             className={buttonVariants({ variant: "outline" })}
@@ -65,6 +91,8 @@ export default async function AccountPage() {
           </a>
         </div>
       </div>
+
+      <StaffNav permissions={sessionUser.permissions} />
 
       {!user.emailVerified && (
         <p role="status" className="text-sm">
@@ -82,9 +110,30 @@ export default async function AccountPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {held.map((attendee) => (
-              <li key={attendee.id}>
+              <li key={attendee.id} className="flex flex-col gap-3">
                 <p className="font-semibold">{attendee.badgeName}</p>
-                <TicketList tickets={attendee.tickets} />
+                {attendee.transferredToYou && (
+                  <div className="flex flex-col items-start gap-2">
+                    {!attendee.holderAnswers && (
+                      <p className="text-sm">
+                        These tickets still use the buyer&apos;s answers. Please
+                        add your own.
+                      </p>
+                    )}
+                    <a
+                      href={`/account/tickets/${attendee.id}`}
+                      className={buttonVariants({
+                        variant: attendee.holderAnswers ? "outline" : "default",
+                        size: "sm",
+                      })}
+                    >
+                      {attendee.holderAnswers
+                        ? "Edit your details"
+                        : "Add your details"}
+                    </a>
+                  </div>
+                )}
+                <Barcodes tickets={attendee.tickets} />
               </li>
             ))}
           </ul>
@@ -109,26 +158,22 @@ export default async function AccountPage() {
                 {order.attendees.map((attendee) => (
                   <li key={attendee.id} className="flex flex-col gap-2">
                     <p className="font-semibold">{attendee.badgeName}</p>
-                    <TicketList tickets={attendee.tickets} />
-                    {order.status === "paid" &&
-                      (attendee.transferredTo ? (
-                        <>
-                          <p className="text-sm break-words">
-                            Transferred to {attendee.transferredTo}
-                            {attendee.transferPending &&
-                              " (waiting for them to make an account)"}
-                          </p>
-                          <TakeBackForm
-                            orderId={order.id}
-                            attendeeId={attendee.id}
-                          />
-                        </>
-                      ) : (
-                        <TransferForm
-                          orderId={order.id}
-                          attendeeId={attendee.id}
-                        />
-                      ))}
+                    <TicketList
+                      tickets={attendee.tickets}
+                      // Once transferred, the codes are only for the new holder
+                      showCodes={
+                        attendee.transferredTo === null &&
+                        order.status !== "cancelled"
+                      }
+                    />
+                    {order.status === "paid" && (
+                      <TransferControls
+                        orderId={order.id}
+                        attendeeId={attendee.id}
+                        transferredTo={attendee.transferredTo}
+                        transferPending={attendee.transferPending}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -138,10 +183,12 @@ export default async function AccountPage() {
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Player profile</h2>
+        <h2 className="text-lg font-semibold">Your profile</h2>
         <p className="text-muted-foreground">
-          Your tournament history and seeding will appear here.
+          Everything here is optional. Anything you save is filled in for you at
+          checkout. Changes don&apos;t affect tickets you already have.
         </p>
+        <ProfileForm questions={profileQuestions()} profile={user.profile} />
       </section>
     </CheckoutShell>
   )

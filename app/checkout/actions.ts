@@ -1,6 +1,6 @@
 "use server"
 
-import { randomBytes, randomUUID } from "node:crypto"
+import { randomUUID } from "node:crypto"
 import { z } from "zod"
 
 import { getSessionUser } from "@/lib/auth0"
@@ -10,6 +10,7 @@ import { getStore, type Attendee } from "@/lib/db"
 import { encodeDemoOrder } from "@/lib/demo"
 import { getPayPal } from "@/lib/paypal"
 import { validateAnswers } from "@/lib/registration"
+import { ticketCode } from "@/lib/ticket-code"
 import { MAX_PEOPLE, totalPence, validSelection } from "@/lib/tickets"
 
 const checkoutSchema = z.object({
@@ -31,14 +32,6 @@ const checkoutSchema = z.object({
 })
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>
-
-// 32 characters, so each byte maps evenly; leaves out 0, 1, I and O
-const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
-
-function ticketCode() {
-  const code = [...randomBytes(10)].map((byte) => CODE_ALPHABET[byte % 32])
-  return `S27-${code.join("")}`
-}
 
 export async function startCheckout(
   input: CheckoutInput

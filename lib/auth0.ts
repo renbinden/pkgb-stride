@@ -6,12 +6,14 @@ import { connection } from "next/server"
 
 import { authEnabled, siteUrl } from "@/lib/config"
 import { getStore } from "@/lib/db"
+import { permissionsFor, type Permission } from "@/lib/permissions"
 
 // Auth0 only sends roles when a post-login Action adds them to the ID token:
 //   exports.onExecutePostLogin = async (event, api) => {
 //     api.idToken.setCustomClaim("https://pkgb-stride/roles", event.authorization?.roles ?? [])
 //   }
-// Staff are users given the "staff" role under User Management > Roles.
+// Roles are assigned under User Management > Roles. lib/permissions.ts says what
+// each one can do.
 const ROLES_CLAIM = "https://pkgb-stride/roles"
 
 const globals = globalThis as typeof globalThis & { auth0?: Auth0Client }
@@ -46,7 +48,7 @@ export type SessionUser = {
   name: string | null
   email: string | null
   emailVerified: boolean
-  isStaff: boolean
+  permissions: Permission[]
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -60,8 +62,9 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     name: user.name ?? null,
     email: user.email ?? null,
     emailVerified: user.email_verified === true,
-    isStaff:
-      (user[ROLES_CLAIM] as string[] | undefined)?.includes("staff") ?? false,
+    permissions: permissionsFor(
+      (user[ROLES_CLAIM] as string[] | undefined) ?? []
+    ),
   }
 }
 
@@ -79,12 +82,15 @@ export async function requireAccount(returnTo: string) {
   return { sessionUser, user }
 }
 
-/** For pages: hides them from anyone who isn't staff. */
-export async function requireStaff(returnTo: string) {
+/** For pages: hides them from anyone without the permission. */
+export async function requirePermission(
+  permission: Permission,
+  returnTo: string
+) {
   await connection()
   if (!authEnabled()) notFound()
   const sessionUser = await getSessionUser()
   if (!sessionUser) redirect(loginUrl(returnTo))
-  if (!sessionUser.isStaff) notFound()
+  if (!sessionUser.permissions.includes(permission)) notFound()
   return sessionUser
 }

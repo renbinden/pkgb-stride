@@ -4,6 +4,7 @@ import { siteUrl } from "@/lib/config"
 import { getStore } from "@/lib/db"
 import { sendTickets } from "@/lib/email/send-tickets"
 import { getPayPal } from "@/lib/paypal"
+import { applyPayment } from "@/lib/paypal/apply-payment"
 
 /** PayPal sends buyers here once they've approved the payment. Safe to reload. */
 export async function GET(request: NextRequest) {
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
   if (!order) return redirect("/checkout")
   const complete = `/checkout/complete?order=${order.id}`
 
-  if (order.status !== "paid" && order.status !== "review") {
+  if (!["paid", "review", "cancelled"].includes(order.status)) {
     const payPal = getPayPal()
     let payment
     try {
@@ -33,26 +34,11 @@ export async function GET(request: NextRequest) {
       return redirect(`${complete}&retry=${encodeURIComponent(token)}`)
     }
 
-    switch (payment.status) {
-      case "completed": {
-        const matches =
-          payment.amountPence === order.totalPence && payment.currency === "GBP"
-        if (!matches) console.error(`Payment mismatch for order ${order.id}`)
-        await store.setStatus(order.id, matches ? "paid" : "review", payment)
-        break
-      }
-      case "pending":
-        await store.setStatus(order.id, "payment_pending", payment)
-        break
-      case "declined":
-      case "not_approved":
-        await store.setStatus(order.id, "pending")
-        return redirect(
-          `/checkout/cancelled?token=${encodeURIComponent(token)}&reason=${payment.status}`
-        )
-      case "other":
-        console.error(`Unexpected payment state for order ${order.id}`)
-        await store.setStatus(order.id, "review", payment)
+    await applyPayment(order, payment)
+    if (payment.status === "declined" || payment.status === "not_approved") {
+      return redirect(
+        `/checkout/cancelled?token=${encodeURIComponent(token)}&reason=${payment.status}`
+      )
     }
     order = (await store.getOrder(order.id)) ?? order
   }

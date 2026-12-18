@@ -1,6 +1,6 @@
 "use client"
 
-import { UserIcon } from "@phosphor-icons/react"
+import { SignInIcon, UserIcon } from "@phosphor-icons/react"
 import { useEffect, useState } from "react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -22,12 +22,13 @@ export function AccountLink() {
 
   if (state === "loading" || state === "disabled") return null
   const loggedIn = state === "logged-in"
+  const Icon = loggedIn ? UserIcon : SignInIcon
   return (
     <a
       href={loggedIn ? "/account" : "/auth/login?returnTo=/account"}
       className={buttonVariants({ variant: "outline" })}
     >
-      <UserIcon className="size-5" aria-hidden="true" />
+      <Icon className="size-5" aria-hidden="true" />
       <span className="max-md:sr-only">{loggedIn ? "Account" : "Log in"}</span>
     </a>
   )
