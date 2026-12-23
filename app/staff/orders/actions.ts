@@ -14,7 +14,13 @@ import {
   validateAnswers,
   type Answers,
 } from "@/lib/registration"
-import { boughtTickets, formatPrice, validSelection } from "@/lib/tickets"
+import {
+  boughtTickets,
+  formatPrice,
+  applyAllDaysSpectatorPrice,
+  ticketConfig,
+  validSelection,
+} from "@/lib/tickets"
 
 export type FixResult = { ok: boolean; message: string }
 
@@ -244,12 +250,29 @@ export async function changeTicket(
       return failed(`${attendee.badgeName} already has a ticket for that day.`)
     }
 
+    const repricedByCode = new Map<string, number>()
+    const alreadyPaid = order.status === "paid"
+    if (!alreadyPaid) {
+      const priced = applyAllDaysSpectatorPrice(
+        attendee.tickets.flatMap((other) => {
+          const id = other.code === code ? ticket.id : other.productId
+          const config = ticketConfig[id]
+          return config ? [{ ...config, code: other.code }] : []
+        })
+      )
+      for (const other of priced) {
+        repricedByCode.set(other.code, other.pricePence)
+      }
+    }
+    const pricePence = repricedByCode.get(code) ?? ticket.pricePence
+    repricedByCode.delete(code)
+
     const store = getStore()
-    const changed = await store.changeTicket(code, {
-      productId: ticket.id,
-      name: ticket.name,
-      pricePence: ticket.pricePence,
-    })
+    const changed = await store.changeTicket(
+      code,
+      { productId: ticket.id, name: ticket.name, pricePence },
+      repricedByCode
+    )
     if (!changed) return failed("That ticket can't be changed.")
     const answers = pruneTournaments(tickets, attendee.answers)
     await store.setAnswers(attendee.id, answers)

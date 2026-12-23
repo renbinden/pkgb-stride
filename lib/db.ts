@@ -124,7 +124,8 @@ interface Store {
   /** Also updates the order's total. False if the ticket is checked in. */
   changeTicket(
     code: string,
-    ticket: Pick<Ticket, "productId" | "name" | "pricePence">
+    ticket: Pick<Ticket, "productId" | "name" | "pricePence">,
+    otherPricesByCode: Map<string, number>
   ): Promise<boolean>
   /**
    * Only for orders staff marked as paid, and not once any of the tickets have
@@ -776,7 +777,7 @@ const postgresStore: Store = {
     return rowCount === 1
   },
 
-  async changeTicket(code, { productId, name, pricePence }) {
+  async changeTicket(code, { productId, name, pricePence }, otherPricesByCode) {
     return transaction(async (client) => {
       const { rows } = await client.query(
         `UPDATE tickets t SET product_id = $2, name = $3, price_pence = $4
@@ -786,6 +787,12 @@ const postgresStore: Store = {
         [code, productId, name, pricePence]
       )
       if (rows.length !== 1) return false
+      for (const [otherCode, price] of otherPricesByCode) {
+        await client.query(
+          "UPDATE tickets SET price_pence = $2 WHERE code = $1",
+          [otherCode, price]
+        )
+      }
       await client.query(
         `UPDATE orders SET total_pence = (
            SELECT sum(t.price_pence) FROM tickets t
@@ -1257,10 +1264,14 @@ const memoryStore: Store = {
     return true
   },
 
-  async changeTicket(code, change) {
+  async changeTicket(code, change, otherPricesByCode) {
     const found = memoryTicket(code)
     if (!found || found.ticket.checkedInAt) return false
     Object.assign(found.ticket, change)
+    for (const [otherCode, pricePence] of otherPricesByCode) {
+      const other = memoryTicket(otherCode)
+      if (other) other.ticket.pricePence = pricePence
+    }
     found.order.totalPence = found.order.attendees
       .flatMap(({ tickets }) => tickets)
       .reduce((sum, { pricePence }) => sum + pricePence, 0)

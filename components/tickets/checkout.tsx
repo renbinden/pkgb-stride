@@ -13,6 +13,7 @@ import { REQUIRED_NOTE, type Answers } from "@/lib/registration"
 import {
   formatPrice,
   MAX_PEOPLE,
+  applyAllDaysSpectatorPrice,
   totalPence,
   validSelection,
   type Ticket,
@@ -31,7 +32,7 @@ export function Checkout({
   if (stored === null) return <p>Loading…</p>
 
   const people = parseBasket(stored).map((ids) =>
-    tickets.filter(({ id }) => ids.includes(id))
+    applyAllDaysSpectatorPrice(tickets.filter(({ id }) => ids.includes(id)))
   )
   if (
     people.length === 0 ||

@@ -161,6 +161,10 @@ export const payPalClient: PayPal = {
   },
 
   async createOrder({ id, totalPence, items }) {
+    const undiscountedPence = items.reduce(
+      (sum, { pricePence, quantity }) => sum + pricePence * quantity,
+      0
+    )
     const order = await request<OrderResponse>("/v2/checkout/orders", {
       method: "POST",
       headers: { "PayPal-Request-Id": id },
@@ -172,7 +176,10 @@ export const payPalClient: PayPal = {
             description: "Stride 2027 tickets",
             amount: {
               ...money(totalPence),
-              breakdown: { item_total: money(totalPence) },
+              breakdown: {
+                item_total: money(undiscountedPence),
+                discount: money(undiscountedPence - totalPence),
+              },
             },
             items: items.map((item) => ({
               name: item.name.slice(0, 127),

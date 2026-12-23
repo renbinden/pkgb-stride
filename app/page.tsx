@@ -30,6 +30,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { games } from "@/lib/games"
+import { formatPrice, WATCH_ALL_DAYS_PENCE } from "@/lib/tickets"
 
 const venueLines = [
   "Esports Centre, University of Warwick",
@@ -102,6 +103,7 @@ const ticketTypes = [
   {
     name: "Participant",
     price: "£30",
+    allDaysPrice: null,
     includes: [
       "Venue entry",
       "Use of the venue PCs",
@@ -111,6 +113,7 @@ const ticketTypes = [
   {
     name: "Spectator",
     price: "£5",
+    allDaysPrice: formatPrice(WATCH_ALL_DAYS_PENCE),
     includes: ["Venue entry", "Watch live matches"],
   },
 ] as const
@@ -199,7 +202,7 @@ export default function Page() {
           </CardHeader>
           <CardContent className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div className="flex flex-col gap-4">
-              {ticketTypes.map(({ name, price, includes }) => (
+              {ticketTypes.map(({ name, price, allDaysPrice, includes }) => (
                 <div
                   key={name}
                   className="flex flex-col gap-3 border p-5"
@@ -218,6 +221,14 @@ export default function Page() {
                     </span>
                     <span className="text-muted-foreground">per day</span>
                   </p>
+                  {allDaysPrice && (
+                    <p className="flex items-baseline gap-2">
+                      <span className="font-mono text-xl font-semibold">
+                        {allDaysPrice}
+                      </span>
+                      <span className="text-muted-foreground">all 3 days</span>
+                    </p>
+                  )}
                   <ul className="flex flex-col gap-2">
                     {includes.map((item) => (
                       <li key={item} className="flex items-center gap-2">

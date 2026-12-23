@@ -184,10 +184,10 @@ export default function InfoPage() {
               </p>
               <Topic id="rules-tickets" title="Tickets & entry">
                 <p>
-                  Each £30 day participant ticket grants the ticket holder
+                  Each participant day ticket grants the ticket holder
                   entry, on the specified day only, to the venue, the ability to
                   use the computers at the venue, and entry to all tournament
-                  brackets that day. Each £5 day spectator ticket instead grants
+                  brackets that day. Each spectator day ticket instead grants
                   the ticket holder entry, on the specified day only, to the
                   venue, but no ability to use computers at the venue, nor entry
                   to any tournament brackets.

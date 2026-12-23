@@ -11,7 +11,12 @@ import { encodeDemoOrder } from "@/lib/demo"
 import { getPayPal } from "@/lib/paypal"
 import { validateAnswers } from "@/lib/registration"
 import { ticketCode } from "@/lib/ticket-code"
-import { MAX_PEOPLE, totalPence, validSelection } from "@/lib/tickets"
+import {
+  MAX_PEOPLE,
+  applyAllDaysSpectatorPrice,
+  totalPence,
+  validSelection,
+} from "@/lib/tickets"
 
 const checkoutSchema = z.object({
   email: z.email().max(254),
@@ -66,7 +71,7 @@ export async function startCheckout(
       attendees.push({
         badgeName: answers["badge-name"] as string,
         answers,
-        tickets: tickets.map((ticket) => ({
+        tickets: applyAllDaysSpectatorPrice(tickets).map((ticket) => ({
           code: ticketCode(),
           productId: ticket.id,
           name: ticket.name,
@@ -100,7 +105,12 @@ export async function startCheckout(
     >()
     for (const ticket of tickets) {
       const quantity = items.get(ticket.productId)?.quantity ?? 0
-      items.set(ticket.productId, { ...ticket, quantity: quantity + 1 })
+      const undiscounted = available.get(ticket.productId) ?? ticket
+      items.set(ticket.productId, {
+        ...ticket,
+        pricePence: undiscounted.pricePence,
+        quantity: quantity + 1,
+      })
     }
 
     const store = getStore()

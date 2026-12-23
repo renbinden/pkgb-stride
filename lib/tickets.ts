@@ -26,6 +26,8 @@ export const ticketConfig: Record<string, TicketConfig> = {
   "STRIDE27-WATCH-SUN": { pricePence: 500, kind: "watch", days: ["sun"] },
 }
 
+export const WATCH_ALL_DAYS_PENCE = 1000
+
 const eventDates: Record<Day, string> = {
   fri: "2027-03-19",
   sat: "2027-03-20",
@@ -58,6 +60,20 @@ export function ticketsClash(a: Ticket, b: Ticket) {
 export function validSelection(tickets: Ticket[]) {
   const days = tickets.flatMap((ticket) => ticket.days)
   return tickets.length > 0 && new Set(days).size === days.length
+}
+
+export function applyAllDaysSpectatorPrice<T extends TicketConfig>(
+  tickets: T[]
+): T[] {
+  const watching = tickets.filter(({ kind }) => kind === "watch")
+  const days = new Set(watching.flatMap((ticket) => ticket.days))
+  const last = watching.at(-1)
+  if (!last || days.size < 3) return tickets
+  const pricePence =
+    WATCH_ALL_DAYS_PENCE - (totalPence(watching) - last.pricePence)
+  return tickets.map((ticket) =>
+    ticket === last ? { ...ticket, pricePence } : ticket
+  )
 }
 
 export function totalPence(tickets: { pricePence: number }[]) {

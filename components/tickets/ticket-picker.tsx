@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import {
   formatPrice,
   MAX_PEOPLE,
+  applyAllDaysSpectatorPrice,
   ticketsClash,
   totalPence,
   type Ticket,
@@ -30,7 +31,9 @@ export function TicketPicker({ tickets }: { tickets: Ticket[] }) {
   useEffect(realignToHash, [])
 
   const find = (ids: string[]) => tickets.filter(({ id }) => ids.includes(id))
-  const total = totalPence(people.flatMap(({ ids }) => find(ids)))
+  const total = totalPence(
+    people.flatMap(({ ids }) => applyAllDaysSpectatorPrice(find(ids)))
+  )
   const ready = people.every(({ ids }) => ids.length > 0)
 
   function toggle(key: number, id: string) {
