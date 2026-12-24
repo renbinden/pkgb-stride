@@ -251,14 +251,13 @@ export default function InfoPage() {
                   be round robin groups of 4-5 into double elimination (group
                   winners starting in Winners Bracket and group runners-up
                   starting in Losers Bracket, the remaining players are
-                  eliminated at group stage). Players who are eliminated (at
-                  either group or elimination stage) may join the rookie
-                  bracket, the rookie bracket will take the form of a Challonge
-                  Swiss bracket (using default Challonge placings to determine
-                  the winner, starting no new rounds from main bracket’s Losers
-                  Finals). If there are seven or fewer participants for a
-                  bracket, however, that bracket will instead be round robin
-                  (using Challonge’s default tiebreakers for any tied
+                  eliminated at group stage). Players who are eliminated at group
+                  stage may join the rookie bracket, the rookie bracket will take
+                  the form of a Challonge Swiss bracket (using default Challonge
+                  placings to determine the winner, starting no new rounds from
+                  main bracket’s Losers Finals). If there are seven or fewer
+                  participants for a bracket, however, that bracket will instead be
+                  round robin (using Challonge’s default tiebreakers for any tied
                   placements), and there will be no rookie bracket.
                 </p>
               </Topic>
