@@ -6,7 +6,7 @@ import { connection } from "next/server"
 
 import { authEnabled, siteUrl } from "@/lib/config"
 import { getStore } from "@/lib/db"
-import { permissionsFor, type Permission } from "@/lib/permissions"
+import { permissionsFor, ROLES_CLAIM, type Permission } from "@/lib/permissions"
 
 // Auth0 only sends roles when a post-login Action adds them to the ID token:
 //   exports.onExecutePostLogin = async (event, api) => {
@@ -14,14 +14,13 @@ import { permissionsFor, type Permission } from "@/lib/permissions"
 //   }
 // Roles are assigned under User Management > Roles. lib/permissions.ts says what
 // each one can do.
-const ROLES_CLAIM = "https://puzzlekingdom.co.uk/roles"
 
 const globals = globalThis as typeof globalThis & { auth0?: Auth0Client }
 
 export function auth0() {
   globals.auth0 ??= new Auth0Client({
     appBaseUrl: new URL(siteUrl("/")).origin,
-    // So components/account-link.tsx can tell logged out (204) from accounts
+    // So hooks/use-account.ts can tell logged out (204) from accounts
     // being turned off (404)
     noContentProfileResponseWhenUnauthenticated: true,
     async beforeSessionSaved(session) {

@@ -8,6 +8,8 @@ export type Permission =
   | "manage-orders"
   | "cancel-orders"
 
+export const ROLES_CLAIM = "https://puzzlekingdom.co.uk/roles"
+
 /** Keyed by the role's name in Auth0. */
 const rolePermissions = new Map<string, Permission[]>([
   [

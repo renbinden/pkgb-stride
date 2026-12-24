@@ -1,35 +1,41 @@
-"use client"
-
-import { SignInIcon, UserIcon } from "@phosphor-icons/react"
-import { useEffect, useState } from "react"
+import { SignInIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react"
 
 import { buttonVariants } from "@/components/ui/button"
+import type { Account } from "@/hooks/use-account"
 
-type State = "loading" | "disabled" | "logged-out" | "logged-in"
+const iconLinkStyle = buttonVariants({ variant: "outline", size: "icon" })
 
-export function AccountLink() {
-  const [state, setState] = useState<State>("loading")
-
-  useEffect(() => {
-    fetch("/auth/profile")
-      .then((res) => {
-        if (res.status === 200) setState("logged-in")
-        else if (res.status === 204) setState("logged-out")
-        else setState("disabled")
-      })
-      .catch(() => setState("disabled"))
-  }, [])
-
+export function AccountLink({ state }: Pick<Account, "state">) {
   if (state === "loading" || state === "disabled") return null
-  const loggedIn = state === "logged-in"
-  const Icon = loggedIn ? UserIcon : SignInIcon
+  if (state === "logged-out") {
+    return (
+      <a
+        href="/auth/login?returnTo=/account"
+        className={buttonVariants({ variant: "outline" })}
+      >
+        <SignInIcon className="size-5" aria-hidden="true" />
+        <span className="max-md:sr-only">Log in</span>
+      </a>
+    )
+  }
   return (
-    <a
-      href={loggedIn ? "/account" : "/auth/login?returnTo=/account"}
-      className={buttonVariants({ variant: "outline" })}
-    >
-      <Icon className="size-5" aria-hidden="true" />
-      <span className="max-md:sr-only">{loggedIn ? "Account" : "Log in"}</span>
-    </a>
+    <>
+      <a
+        href="/account"
+        aria-label="Account"
+        title="Account"
+        className={iconLinkStyle}
+      >
+        <UserIcon className="size-5" aria-hidden="true" />
+      </a>
+      <a
+        href="/auth/logout"
+        aria-label="Log out"
+        title="Log out"
+        className={iconLinkStyle}
+      >
+        <SignOutIcon className="size-5" aria-hidden="true" />
+      </a>
+    </>
   )
 }

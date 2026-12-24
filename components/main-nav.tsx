@@ -45,12 +45,19 @@ const navItems: NavItem[] = [
   { label: "Info", href: "/info" },
 ]
 
-function DesktopNav() {
+type NavProps = { staffPages: NavLink[] }
+
+function navItemsWith(staffPages: NavLink[]): NavItem[] {
+  if (staffPages.length === 0) return navItems
+  return [...navItems, { label: "Staff", children: staffPages }]
+}
+
+function DesktopNav({ staffPages }: NavProps) {
   return (
-    <div className="hidden justify-center p-2 md:flex">
+    <div className="hidden shrink-0 lg:flex">
       <NavigationMenu>
         <NavigationMenuList>
-          {navItems.map((item) => (
+          {navItemsWith(staffPages).map((item) => (
             <NavigationMenuItem key={item.label}>
               {item.children ? (
                 <>
@@ -106,12 +113,12 @@ function MobileNavLink({
   )
 }
 
-function MobileNav() {
+function MobileNav({ staffPages }: NavProps) {
   const [open, setOpen] = React.useState(false)
   const close = () => setOpen(false)
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 48rem)")
+    const desktop = window.matchMedia("(min-width: 64rem)")
     const onChange = () => {
       if (desktop.matches) setOpen(false)
     }
@@ -120,7 +127,7 @@ function MobileNav() {
   }, [])
 
   return (
-    <div className="absolute top-1/2 left-2 -translate-y-1/2 md:hidden">
+    <div className="shrink-0 lg:hidden">
       <Drawer open={open} onOpenChange={setOpen} swipeDirection="left">
         <DrawerTrigger
           render={
@@ -148,7 +155,7 @@ function MobileNav() {
             className="min-h-0 flex-1 overflow-y-auto px-4 pb-4"
           >
             <ul className="flex flex-col gap-1">
-              {navItems.map((item) => (
+              {navItemsWith(staffPages).map((item) => (
                 <li key={item.label}>
                   {item.children ? (
                     <Collapsible>

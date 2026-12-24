@@ -25,7 +25,7 @@ export function CheckoutShell({
               alt="Stride home"
               width={410}
               height={112}
-              className="h-auto w-40 md:w-102.5"
+              className="h-auto w-36 lg:w-56"
               loading="eager"
             />
           </Link>

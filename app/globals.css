@@ -40,9 +40,9 @@
   --sidebar-ring: oklch(0.723 0.0346 269.86);
 }
 
-@media (width >= 48rem) {
+@media (width >= 64rem) {
   :root {
-    --header-height: 12rem;
+    --header-height: 6rem;
   }
 }
 
