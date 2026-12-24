@@ -4,10 +4,57 @@ import { startTransition, useActionState } from "react"
 
 import { saveProfile } from "@/app/account/actions"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import type { Answers, Question } from "@/lib/registration"
 
 const controlStyle =
   "h-10 border-b border-input bg-transparent text-base outline-none focus-visible:border-ring"
+
+function ChoiceSelect({
+  question: { id, title, description, choices = [] },
+  defaultValue,
+}: {
+  question: Question
+  defaultValue: string
+}) {
+  const items = [{ value: "", label: "Ask me each time" }, ...choices]
+  const selectId = `profile-${id}`
+  const descriptionId = `${selectId}-description`
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={selectId} className="font-semibold">
+        {title}
+      </label>
+      {description && (
+        <span id={descriptionId} className="text-sm text-muted-foreground">
+          {description}
+        </span>
+      )}
+      <Select name={id} items={items} defaultValue={defaultValue}>
+        <SelectTrigger
+          id={selectId}
+          aria-describedby={description && descriptionId}
+          className="w-full text-base"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map(({ value, label }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
 
 export function ProfileForm({
   questions,
@@ -50,6 +97,12 @@ export function ProfileForm({
               </label>
             ))}
           </fieldset>
+        ) : question.choices ? (
+          <ChoiceSelect
+            key={question.id}
+            question={question}
+            defaultValue={value(question.id)}
+          />
         ) : (
           <label key={question.id} className="flex flex-col gap-1">
             <span className="font-semibold">{question.title}</span>
@@ -58,29 +111,14 @@ export function ProfileForm({
                 {question.description}
               </span>
             )}
-            {question.choices ? (
-              <select
-                name={question.id}
-                defaultValue={value(question.id)}
-                className={`${controlStyle} bg-card`}
-              >
-                <option value="">Ask me each time</option>
-                {question.choices.map((choice) => (
-                  <option key={choice.value} value={choice.value}>
-                    {choice.label}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                type="text"
-                name={question.id}
-                defaultValue={value(question.id)}
-                maxLength={question.maxLength}
-                autoComplete="off"
-                className={controlStyle}
-              />
-            )}
+            <input
+              type="text"
+              name={question.id}
+              defaultValue={value(question.id)}
+              maxLength={question.maxLength}
+              autoComplete="off"
+              className={controlStyle}
+            />
           </label>
         )
       )}

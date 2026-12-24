@@ -3,6 +3,13 @@ import type { Metadata } from "next"
 import { StaffNav } from "@/components/staff/staff-nav"
 import { CheckoutShell } from "@/components/tickets/checkout-shell"
 import { Button, buttonVariants } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { requirePermission } from "@/lib/auth0"
 import { getStore } from "@/lib/db"
 import { dayNames, tournaments } from "@/lib/registration"
@@ -24,24 +31,30 @@ function FilterSelect({
   value?: string
   options: { value: string; label: string }[]
 }) {
+  const items = [{ value: "", label: "All" }, ...options]
+  const id = `filter-${name}`
   return (
-    <label className="flex flex-col gap-1">
-      {label}
-      <select
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id}>{label}</label>
+      <Select
         // Remounted so it follows the address when the filter is cleared
         key={value}
         name={name}
+        items={items}
         defaultValue={value ?? ""}
-        className="h-10 border border-input bg-background px-2"
       >
-        <option value="">All</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        <SelectTrigger id={id} className="w-full min-w-36">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
 

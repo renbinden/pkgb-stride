@@ -24,6 +24,13 @@ import { formatDate, statusLabels } from "@/components/staff/order-status"
 import { StaffNav } from "@/components/staff/staff-nav"
 import { CheckoutShell } from "@/components/tickets/checkout-shell"
 import { buttonVariants } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { requirePermission } from "@/lib/auth0"
 import { getTickets } from "@/lib/catalogue"
 import { getStore, type HeldTicket, type StaffOrder } from "@/lib/db"
@@ -96,25 +103,32 @@ function ChangeTicket({
       (order.status === "pay_on_door" || pricePence === ticket.pricePence)
   )
   if (ticket.checkedInAt || options.length === 0) return null
+  const items = options.map(({ id, name, pricePence }) => ({
+    value: id,
+    label: `${name} (${formatPrice(pricePence)})`,
+  }))
+  const selectId = `change-${ticket.code}`
   return (
     <FixForm
       key={ticket.productId}
       action={changeTicket.bind(null, order.id, ticket.code)}
       label="Change"
     >
-      <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-        Change {ticket.name} to
-        <select
-          name="ticket"
-          className="h-9 w-full min-w-0 border border-input bg-background px-2"
-        >
-          {options.map(({ id, name, pricePence }) => (
-            <option key={id} value={id}>
-              {name} ({formatPrice(pricePence)})
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+        <label htmlFor={selectId}>Change {ticket.name} to</label>
+        <Select name="ticket" items={items} defaultValue={items[0].value}>
+          <SelectTrigger id={selectId} size="sm" className="w-full min-w-0">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {items.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
     </FixForm>
   )
 }

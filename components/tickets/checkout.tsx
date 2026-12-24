@@ -9,6 +9,13 @@ import { PersonQuestionnaire } from "@/components/tickets/person-questionnaire"
 import { RequiredMark } from "@/components/tickets/required-mark"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { REQUIRED_NOTE, type Answers } from "@/lib/registration"
 import {
   formatPrice,
@@ -153,6 +160,14 @@ function CheckoutSteps({
     setSubmitting(null)
   }
 
+  const selfItems = [
+    ...people.map((tickets, index) => ({
+      value: index,
+      label: `Person ${index + 1}: ${tickets.map(({ name }) => name).join(", ")}`,
+    })),
+    { value: -1, label: "None, they're for other people" },
+  ]
+
   let title = "Review your order"
   if (step === 0) title = "Where should we send your tickets?"
   else if (step < reviewStep) {
@@ -194,26 +209,39 @@ function CheckoutSteps({
           />
         </label>
         {hasProfile && (
-          <label className="flex flex-col gap-2">
-            <span>Which tickets are yours?</span>
-            <span className="text-muted-foreground">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="own-tickets">Which tickets are yours?</label>
+            <span id="own-tickets-help" className="text-muted-foreground">
               We&apos;ll use your profile so you don&apos;t have to answer
               everything again.
             </span>
-            <select
-              className="h-11 border-b border-input bg-card text-base outline-none focus-visible:border-ring"
+            <Select
+              items={selfItems}
               value={self}
-              onChange={(event) => setSelf(Number(event.target.value))}
+              onValueChange={(value) => {
+                if (value !== null) setSelf(value)
+              }}
             >
-              {people.map((tickets, index) => (
-                <option key={index} value={index}>
-                  Person {index + 1}:{" "}
-                  {tickets.map(({ name }) => name).join(", ")}
-                </option>
-              ))}
-              <option value={-1}>None, they&apos;re for other people</option>
-            </select>
-          </label>
+              <SelectTrigger
+                id="own-tickets"
+                aria-describedby="own-tickets-help"
+                className="w-full text-base"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {selfItems.map(({ value, label }) => (
+                  <SelectItem
+                    key={value}
+                    value={value}
+                    className="*:whitespace-normal"
+                  >
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         )}
         <Button type="submit" className="self-end">
           Continue
