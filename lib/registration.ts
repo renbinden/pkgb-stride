@@ -25,11 +25,16 @@ export const dayNames: Record<Day, string> = {
   sun: "Sunday",
 }
 
-type Game = { name: string; seeding: { id: string; title: string }[] }
+type Game = {
+  name: string
+  usernameRequired: boolean
+  seeding: { id: string; title: string }[]
+}
 
 const games = {
   tetrio: {
     name: "TETR.IO",
+    usernameRequired: true,
     seeding: [
       { id: "tetrio-tr", title: "What is your TETR.IO Season 2 TR?" },
       { id: "tetrio-40l", title: "What is your TETR.IO 40L time?" },
@@ -37,6 +42,7 @@ const games = {
   },
   tec: {
     name: "Tetris Effect: Connected",
+    usernameRequired: false,
     seeding: [
       {
         id: "tec-sr",
@@ -50,6 +56,7 @@ const games = {
   },
   tetra: {
     name: "Tetra eSports",
+    usernameRequired: true,
     seeding: [
       { id: "tetra-rating", title: "What is your Tetra eSports rating?" },
       { id: "tetra-sprint", title: "What is your Tetra eSports Sprint time?" },
@@ -57,6 +64,7 @@ const games = {
   },
   ppt2: {
     name: "Puyo Puyo Tetris 2",
+    usernameRequired: false,
     seeding: [
       {
         id: "ppt2-rating",
@@ -157,14 +165,14 @@ export function questionsFor(tickets: Ticket[], answers: Answers): Question[] {
       questions.push({
         id: `game-${key}`,
         title: game.name,
-        description: REQUIRED_NOTE,
+        description: game.usernameRequired ? REQUIRED_NOTE : undefined,
         type: "fields",
-        required: true,
+        required: game.usernameRequired,
         fields: [
           {
             id: `username-${key}`,
             title: `What is your ${game.name} username?`,
-            required: true,
+            required: game.usernameRequired,
           },
           ...game.seeding,
         ],
@@ -318,7 +326,10 @@ export function pruneTournaments(tickets: Ticket[], answers: Answers): Answers {
 export function profileAnswers(question: Question, profile: Answers) {
   if (question.type === "multiple") return false
   if (question.fields) {
-    return question.fields.every(({ id, required }) => !required || profile[id])
+    return (
+      question.fields.some(({ id }) => profile[id]) &&
+      question.fields.every(({ id, required }) => !required || profile[id])
+    )
   }
   const answer = profile[question.id]
   return question.choices
