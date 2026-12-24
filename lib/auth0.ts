@@ -10,11 +10,11 @@ import { permissionsFor, type Permission } from "@/lib/permissions"
 
 // Auth0 only sends roles when a post-login Action adds them to the ID token:
 //   exports.onExecutePostLogin = async (event, api) => {
-//     api.idToken.setCustomClaim("https://pkgb-stride/roles", event.authorization?.roles ?? [])
+//     api.idToken.setCustomClaim("https://puzzlekingdom.co.uk/roles", event.authorization?.roles ?? [])
 //   }
 // Roles are assigned under User Management > Roles. lib/permissions.ts says what
 // each one can do.
-const ROLES_CLAIM = "https://pkgb-stride/roles"
+const ROLES_CLAIM = "https://puzzlekingdom.co.uk/roles"
 
 const globals = globalThis as typeof globalThis & { auth0?: Auth0Client }
 

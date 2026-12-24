@@ -173,13 +173,13 @@ Auth0 is optional, but without it there are no accounts **or staff pages**, incl
    ```js
    exports.onExecutePostLogin = async (event, api) => {
      api.idToken.setCustomClaim(
-       "https://pkgb-stride/roles",
+       "https://puzzlekingdom.co.uk/roles",
        event.authorization?.roles ?? []
      )
    }
    ```
 
-   Keep the `https://pkgb-stride/roles` name whatever your domain is, as the site looks for it.
+   Keep the `https://puzzlekingdom.co.uk/roles` name whatever your domain is, as the site looks for it.
 
 6. Deploy the Action, then add it to the **Login** flow under **Actions > Flows** and apply the change.
 7. If you offer social logins such as Google, replace Auth0's developer keys with your own from each provider. The developer keys are only meant for testing.
