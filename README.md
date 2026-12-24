@@ -48,28 +48,28 @@ The site is deployed to [Vercel](#vercel), and uses [Postgres](#postgres), [PayP
 
 `PAYPAL_MODE` decides which services are needed:
 
-| Mode      | Payments           | Use it for                                                                                    |
-| --------- | ------------------ | --------------------------------------------------------------------------------------------- |
-| `stub`    | Fake               | Local development, where it's the default. Refuses to run in production.                      |
-| `demo`    | Fake               | Showing the site publicly. Stores and emails nothing, has no accounts, needs no other setup.  |
-| `sandbox` | PayPal's test site | Testing a full deployment. Orders are stored and emails are really sent.                      |
-| `live`    | Real money         | Selling tickets.                                                                              |
+| Mode      | Payments           | Use it for                                                                                   |
+| --------- | ------------------ | -------------------------------------------------------------------------------------------- |
+| `stub`    | Fake               | Local development, where it's the default. Refuses to run in production.                     |
+| `demo`    | Fake               | Showing the site publicly. Stores and emails nothing, has no accounts, needs no other setup. |
+| `sandbox` | PayPal's test site | Testing a full deployment. Orders are stored and emails are really sent.                     |
+| `live`    | Real money         | Selling tickets.                                                                             |
 
 ### Environment variables
 
-| Variable               | Needed for        | Value                                                                       |
-| ---------------------- | ----------------- | --------------------------------------------------------------------------- |
-| `PAYPAL_MODE`          | Every deployment  | `demo`, `sandbox` or `live`                                                 |
-| `SITE_URL`             | `sandbox`, `live` | The site's public address, such as `https://example.com`                    |
-| `DATABASE_URL`         | `sandbox`, `live` | Postgres connection string                                                  |
-| `PAYPAL_CLIENT_ID`     | `sandbox`, `live` | From the PayPal app, for the matching mode                                  |
-| `PAYPAL_CLIENT_SECRET` | `sandbox`, `live` | From the PayPal app, for the matching mode                                  |
-| `RESEND_API_KEY`       | `sandbox`, `live` | From Resend                                                                 |
+| Variable               | Needed for        | Value                                                                         |
+| ---------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| `PAYPAL_MODE`          | Every deployment  | `demo`, `sandbox` or `live`                                                   |
+| `SITE_URL`             | `sandbox`, `live` | The site's public address, such as `https://example.com`                      |
+| `DATABASE_URL`         | `sandbox`, `live` | Postgres connection string                                                    |
+| `PAYPAL_CLIENT_ID`     | `sandbox`, `live` | From the PayPal app, for the matching mode                                    |
+| `PAYPAL_CLIENT_SECRET` | `sandbox`, `live` | From the PayPal app, for the matching mode                                    |
+| `RESEND_API_KEY`       | `sandbox`, `live` | From Resend                                                                   |
 | `EMAIL_FROM`           | `sandbox`, `live` | Sender on a domain verified in Resend, such as `Stride <tickets@example.com>` |
-| `AUTH0_DOMAIN`         | Accounts          | From the Auth0 application. Leave empty to turn accounts off.               |
-| `AUTH0_CLIENT_ID`      | Accounts          | From the Auth0 application                                                  |
-| `AUTH0_CLIENT_SECRET`  | Accounts          | From the Auth0 application                                                  |
-| `AUTH0_SECRET`         | Accounts          | Encrypts session cookies. Generate with `openssl rand -hex 32`.             |
+| `AUTH0_DOMAIN`         | Accounts          | From the Auth0 application. Leave empty to turn accounts off.                 |
+| `AUTH0_CLIENT_ID`      | Accounts          | From the Auth0 application                                                    |
+| `AUTH0_CLIENT_SECRET`  | Accounts          | From the Auth0 application                                                    |
+| `AUTH0_SECRET`         | Accounts          | Encrypts session cookies. Generate with `openssl rand -hex 32`.               |
 
 ### Vercel
 

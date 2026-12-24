@@ -23,12 +23,7 @@ import { SiteHeader } from "@/components/site-header"
 import { Tickets } from "@/components/tickets/tickets"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { buttonVariants } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { games } from "@/lib/games"
 import { formatPrice, WATCH_ALL_DAYS_PENCE } from "@/lib/tickets"
 
@@ -250,10 +245,12 @@ export default function Page() {
               <p className="flex gap-2 text-muted-foreground">
                 <InfoIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
                 <span>
-                  Spectators may be any age. Participants must be at least 13 years of age. Participants and
-                  spectators aged 15 or under must be accompanied by a parent or guardian or will be forced to
-                  leave and also will not be offered a refund on their ticket. Participants aged 16-17 are strongly
-                  recommended to be accompanied by a parent or guardian.{" "}
+                  Spectators may be any age. Participants must be at least 13
+                  years of age. Participants and spectators aged 15 or under
+                  must be accompanied by a parent or guardian or will be forced
+                  to leave and also will not be offered a refund on their
+                  ticket. Participants aged 16-17 are strongly recommended to be
+                  accompanied by a parent or guardian.{" "}
                   <a href="/info#rules-general" className={inlineLinkStyle}>
                     Full rules
                   </a>

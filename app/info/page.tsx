@@ -184,13 +184,13 @@ export default function InfoPage() {
               </p>
               <Topic id="rules-tickets" title="Tickets & entry">
                 <p>
-                  Each participant day ticket grants the ticket holder
-                  entry, on the specified day only, to the venue, the ability to
-                  use the computers at the venue, and entry to all tournament
-                  brackets that day. Each spectator day ticket instead grants
-                  the ticket holder entry, on the specified day only, to the
-                  venue, but no ability to use computers at the venue, nor entry
-                  to any tournament brackets.
+                  Each participant day ticket grants the ticket holder entry, on
+                  the specified day only, to the venue, the ability to use the
+                  computers at the venue, and entry to all tournament brackets
+                  that day. Each spectator day ticket instead grants the ticket
+                  holder entry, on the specified day only, to the venue, but no
+                  ability to use computers at the venue, nor entry to any
+                  tournament brackets.
                 </p>
                 <p>
                   Note: As we are running a station-based system to operate the
@@ -251,14 +251,15 @@ export default function InfoPage() {
                   be round robin groups of 4-5 into double elimination (group
                   winners starting in Winners Bracket and group runners-up
                   starting in Losers Bracket, the remaining players are
-                  eliminated at group stage). Players who are eliminated at group
-                  stage may join the rookie bracket, the rookie bracket will take
-                  the form of a Challonge Swiss bracket (using default Challonge
-                  placings to determine the winner, starting no new rounds from
-                  main bracket’s Losers Finals). If there are seven or fewer
-                  participants for a bracket, however, that bracket will instead be
-                  round robin (using Challonge’s default tiebreakers for any tied
-                  placements), and there will be no rookie bracket.
+                  eliminated at group stage). Players who are eliminated at
+                  group stage may join the rookie bracket, the rookie bracket
+                  will take the form of a Challonge Swiss bracket (using default
+                  Challonge placings to determine the winner, starting no new
+                  rounds from main bracket’s Losers Finals). If there are seven
+                  or fewer participants for a bracket, however, that bracket
+                  will instead be round robin (using Challonge’s default
+                  tiebreakers for any tied placements), and there will be no
+                  rookie bracket.
                 </p>
               </Topic>
               <Topic id="rules-stations" title="Stations & equipment">
