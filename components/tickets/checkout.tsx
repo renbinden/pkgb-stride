@@ -93,6 +93,9 @@ function CheckoutSteps({
   const rulesCheckbox = useRef<HTMLElement>(null)
   const previousStep = useRef(step)
   const reviewStep = people.length + 1
+  const playerCount = people.filter((tickets) =>
+    tickets.some(({ kind }) => kind === "play")
+  ).length
 
   useEffect(() => {
     if (previousStep.current === step) return
@@ -298,7 +301,9 @@ function CheckoutSteps({
                 }}
               />
               <label htmlFor="agree-to-rules">
-                I agree to the{" "}
+                {playerCount > 1
+                  ? "All players included in this order have read and agree to the"
+                  : "I have read and agree to the"}{" "}
                 <a
                   href="/info#rules-general"
                   target="_blank"
