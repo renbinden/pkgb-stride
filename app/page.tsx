@@ -178,7 +178,7 @@ export default function Page() {
                 ))}
               </dl>
             </div>
-            <div className="@container flex w-full justify-center">
+            <div className="@container flex w-full justify-center max-lg:order-first">
               <PhotoCarousel />
             </div>
           </CardContent>

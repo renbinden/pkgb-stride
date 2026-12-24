@@ -16,7 +16,8 @@ export function SiteHeader() {
 
   return (
     <Header>
-      <div className="flex h-full items-center pr-2 lg:pr-4">
+      <div className="flex h-full items-center px-2 lg:pr-4 lg:pl-0">
+        <MobileNav staffPages={staffPages} />
         <Link href="/" className="m-4 min-w-0">
           <Image
             src="/stride2027.png"
@@ -28,7 +29,6 @@ export function SiteHeader() {
           />
         </Link>
         <DesktopNav staffPages={staffPages} />
-        <MobileNav staffPages={staffPages} />
         <div className="ml-auto flex shrink-0 gap-2 pl-2">
           <AccountLink state={account.state} />
         </div>
